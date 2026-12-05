@@ -1,5 +1,5 @@
 /* Athon service worker — offline-first */
-const CACHE = 'athon-v1.2.0'; // troque a versão a cada atualização publicada
+const CACHE = 'athon-v1.3.0'; // troque a versão a cada atualização publicada
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-any.svg', './icons/logo.svg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
@@ -21,12 +21,13 @@ self.addEventListener('fetch', e => {
     return (await net) || new Response('Offline', { status: 503 });
   }));
 });
-// Tocar na notificação de descanso traz o app para frente
+// Tocar na notificação traz o app para frente; o botão "+ ml" registra o copo de água
 self.addEventListener('notificationclick', e => {
   e.notification.close();
+  const drink = e.action === 'drink';
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-    for (const c of list) { c.postMessage('focus-rest'); if ('focus' in c) return c.focus(); }
-    return self.clients.openWindow('./');
+    for (const c of list) { c.postMessage(drink ? { type: 'water-add' } : 'focus-rest'); if ('focus' in c) return c.focus(); }
+    return self.clients.openWindow(drink ? './#beber' : './');
   }));
 });
 

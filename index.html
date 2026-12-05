@@ -16,18 +16,18 @@
 <style>
 :root{
   --navy:#13285B; --navy-2:#1E3A7B; --tint:#E9EEF8; --bg:#F5F6F9; --surface:#FFFFFF;
-  --text:#0E1526; --muted:#8A93A6; --line:#E6E9F0; --ok:#1E9E6A; --danger:#D64545; --sport:#E07A2E;
+  --text:#0E1526; --muted:#8A93A6; --line:#E6E9F0; --ok:#1E9E6A; --danger:#D64545; --sport:#E07A2E; --water:#2B86CF;
   --radius:18px; --shadow:0 1px 2px rgba(14,21,38,.04),0 8px 24px rgba(14,21,38,.06);
   --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
 }
 :root{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark;
   --navy:#8FB0FF; --navy-2:#B3CAFF; --tint:#1A2440; --bg:#0A0F1C; --surface:#121A2C;
-  --text:#EEF2FA; --muted:#7D879C; --line:#1F2940; --shadow:0 1px 2px rgba(0,0,0,.3);
+  --water:#5BB3F0; --text:#EEF2FA; --muted:#7D879C; --line:#1F2940; --shadow:0 1px 2px rgba(0,0,0,.3);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
   --navy:#8FB0FF; --navy-2:#B3CAFF; --tint:#1A2440; --bg:#0A0F1C; --surface:#121A2C;
-  --text:#EEF2FA; --muted:#7D879C; --line:#1F2940; --shadow:0 1px 2px rgba(0,0,0,.3);
+  --water:#5BB3F0; --text:#EEF2FA; --muted:#7D879C; --line:#1F2940; --shadow:0 1px 2px rgba(0,0,0,.3);
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
@@ -256,6 +256,35 @@ label.f{display:block;font-size:12px;font-weight:650;color:var(--muted);text-tra
 .clock-big.stop{color:var(--ok)}
 #credit{max-height:0;overflow:hidden;transition:max-height .5s ease,opacity .5s;opacity:0;font-size:12px;letter-spacing:.04em}
 #credit.on{max-height:40px;opacity:1}
+
+/* água */
+.water{display:flex;align-items:center;gap:14px}
+.water .ring{width:64px;height:64px;flex:none;position:relative;color:var(--water)}
+.water .ring>svg{width:64px;height:64px;transform:rotate(-90deg)}
+.water .ring circle{fill:none;stroke-width:6}
+.water .ring .drop{position:absolute;inset:0;display:grid;place-items:center}
+.water .big{font-size:24px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.water .big small{font-size:14px;color:var(--muted);font-weight:600;letter-spacing:0}
+.wbtns{display:grid;grid-template-columns:1fr 1fr 46px 46px;gap:8px;margin-top:14px}
+.wbtn{height:46px;border-radius:13px;background:color-mix(in srgb,var(--water) 13%,transparent);color:var(--water);font-weight:700;font-size:14px;display:grid;place-items:center}
+.wbtn.icon{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.wbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:118px}
+.wbars div{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:11px;color:var(--muted);font-weight:600}
+.wbars i{display:block;width:100%;max-width:26px;border-radius:7px;background:color-mix(in srgb,var(--water) 28%,transparent)}
+.wbars i.ok{background:var(--water)}
+.time-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.time-row:last-child{border-bottom:0}
+.time-row input{width:120px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);text-align:center;font-size:16px;font-weight:650;outline:none}
+.time-row input:focus,.qrow input:focus{border-color:var(--navy)}
+.qrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:52px;height:50px;border-radius:14px;background:var(--tint);color:var(--navy);font-size:22px;font-weight:700;flex:none}
+.stepper input{text-align:center;font-weight:750;font-size:20px}
+#wbanner{position:fixed;left:50%;top:calc(var(--safe-t) + 12px);transform:translate(-50%,-180%);z-index:66;width:calc(100% - 32px);max-width:420px;
+  background:var(--surface);border:1px solid var(--line);box-shadow:0 14px 34px rgba(14,21,38,.18);border-radius:18px;padding:10px 10px 10px 14px;
+  display:flex;align-items:center;gap:12px;transition:transform .4s cubic-bezier(.2,.9,.25,1)}
+#wbanner.on{transform:translate(-50%,0)}
+#wbanner .ic{width:36px;height:36px;border-radius:11px;background:color-mix(in srgb,var(--water) 14%,transparent);color:var(--water);display:grid;place-items:center;flex:none}
 </style>
 </head>
 <body>
@@ -293,6 +322,8 @@ label.f{display:block;font-size:12px;font-weight:650;color:var(--muted);text-tra
   <div class="grow"><div style="font-weight:700;font-size:14px">Nova versão do Athon</div><div class="meta" style="margin:0">Seus dados continuam salvos.</div></div>
   <button class="btn sm primary press" id="updBtn">Atualizar</button><button class="mini press" id="updX" aria-label="Depois">×</button></div>
 
+<div id="wbanner" role="status"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6c-.3 0-.6.15-.8.4C9.5 5.1 5 10.7 5 14.6a7 7 0 0 0 14 0c0-3.9-4.5-9.5-6.2-11.6-.2-.25-.5-.4-.8-.4z"/></svg></div><div class="grow"><div style="font-weight:700;font-size:14px">Hora de beber água</div><div class="meta" style="margin:0" id="wbMeta"></div></div><button class="btn sm press" style="background:var(--water);color:#fff" id="wbAdd">+250 ml</button><button class="mini press" id="wbX" aria-label="Fechar">×</button></div>
+
 <div id="toast"></div>
 
 <svg width="0" height="0" style="position:absolute">
@@ -313,6 +344,7 @@ const todayStr = () => ymd(new Date());
 const DOW = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const DOW_L = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 const MONTHS = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const greeting = (h = new Date().getHours()) => h >= 5 && h < 12 ? 'Bom Dia!' : h >= 12 && h < 18 ? 'Boa Tarde!' : 'Boa Noite!';
 const fmtClock = s => { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60); return `${m}:${pad(s % 60)}`; };
 const fmtDur = ms => { const m = Math.round(ms / 60000); return m >= 60 ? `${Math.floor(m/60)}h${pad(m%60)}` : `${m} min`; };
 const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
@@ -323,10 +355,12 @@ const LS = { get: k => { try { return localStorage.getItem(k); } catch { return 
   set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
 const KEY = 'athon.v1';
 const defaults = () => ({ workouts: [], sports: [], logs: [], sportLogs: [], active: null,
+  water: { enabled: true, goal: 3, interval: 60, quietStart: '22:00', quietEnd: '07:00', cup: 250, lastRemind: 0, logs: {} },
   settings: { rest: 90, sound: true, vibrate: true, autoUpdate: false, theme: 'auto' } });
 let S;
 try { S = Object.assign(defaults(), JSON.parse(LS.get(KEY) || '{}')); } catch { S = defaults(); }
 S.settings = Object.assign(defaults().settings, S.settings);
+S.water = Object.assign(defaults().water, S.water); S.water.logs = S.water.logs || {};
 let saveT;
 function save(now) {
   clearTimeout(saveT);
@@ -407,6 +441,7 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.ad
 
 /* ============ Dados derivados ============ */
 const workoutsOn = dow => S.workouts.filter(w => w.days.includes(dow));
+const sportTime = (s, dow) => (s.times && s.times[dow]) || '';
 const sportsOn = dow => S.sports.filter(s => s.days.includes(dow));
 const logsOn = d => S.logs.filter(l => l.date === d);
 const sportLogsOn = d => S.sportLogs.filter(l => l.date === d);
@@ -472,13 +507,16 @@ const ICON = {
   chev: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
   left: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>',
   close: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  drop: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6c-.3 0-.6.15-.8.4C9.5 5.1 5 10.7 5 14.6a7 7 0 0 0 14 0c0-3.9-4.5-9.5-6.2-11.6-.2-.25-.5-.4-.8-.4z"/></svg>',
+  undo: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+  sliders: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
   dumbbell: '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg>',
 };
 
 /* ---------- HOJE ---------- */
 function vHoje() {
   const now = new Date(), dow = now.getDay(), td = todayStr();
-  const h = now.getHours(), greet = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  const greet = greeting();
   const plannedW = workoutsOn(dow), plannedS = sportsOn(dow), doneToday = logsOn(td);
   // semana atual
   const start = new Date(now); start.setDate(now.getDate() - dow);
@@ -507,17 +545,17 @@ function vHoje() {
 
   let sportsHtml = '';
   if (plannedS.length) {
-    sportsHtml = `<h2>Esportes de hoje</h2>` + plannedS.map(s => {
-      const on = sportLogsOn(td).some(l => l.sportId === s.id);
-      return `<div class="card sport-tile"><div class="em">${esc(s.emoji || '🏅')}</div><div class="grow"><div class="title">${esc(s.name)}</div><div class="meta">${on ? 'Feito hoje' : 'Planejado'}</div></div><button class="tick press ${on ? 'on' : ''}" data-act="toggle-sport" data-id="${s.id}" data-date="${td}" aria-label="Marcar feito">${ICON.check}</button></div>`;
+    sportsHtml = `<h2>Esportes de hoje</h2>` + [...plannedS].sort((a, b) => (sportTime(a, dow) || '99').localeCompare(sportTime(b, dow) || '99')).map(s => {
+      const on = sportLogsOn(td).some(l => l.sportId === s.id), t = sportTime(s, dow);
+      return `<div class="card sport-tile"><div class="em">${esc(s.emoji || '🏅')}</div><div class="grow"><div class="title">${esc(s.name)}</div><div class="meta">${t ? 'Às ' + t + ' · ' : ''}${on ? 'Feito hoje' : 'Planejado'}</div></div><button class="tick press ${on ? 'on' : ''}" data-act="toggle-sport" data-id="${s.id}" data-date="${td}" aria-label="Marcar feito">${ICON.check}</button></div>`;
     }).join('');
   }
   const recent = [...S.logs].reverse().slice(0, 3).map(l => `<button class="card row press" style="width:100%;text-align:left" data-act="day" data-day="${l.date}"><div class="grow"><div class="title">${esc(l.name)}</div><div class="meta">${parseYmd(l.date).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' })} · ${fmtDur(l.end - l.start)} · ${fmtKg(l.volume || 0)} kg</div></div>${ICON.chev}</button>`).join('');
 
   return `<div class="sub">${now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
-  <h1>${greet}.</h1>
+  <h1 id="greet">${greet}</h1>
   <div class="week">${week}</div>
-  <h2>Hoje</h2>${hero}${sportsHtml}
+  <h2>Hoje</h2>${hero}${sportsHtml}${waterCard()}
   <h2>Resumo</h2>
   <div class="stats"><div class="stat"><b>${streak()}</b><span>dias seguidos</span></div><div class="stat"><b>${monthCount}</b><span>treinos no mês</span></div><div class="stat"><b>${weekVol >= 1000 ? (weekVol / 1000).toFixed(1).replace('.', ',') + ' t' : fmtKg(weekVol)}</b><span>${weekVol >= 1000 ? 'volume semana' : 'kg na semana'}</span></div></div>
   ${recent ? `<h2>Últimos treinos</h2>${recent}` : ''}`;
@@ -571,9 +609,9 @@ function vEsportes() {
   const list = S.sports.map(s => {
     const on = sportLogsOn(td).some(l => l.sportId === s.id);
     const total = S.sportLogs.filter(l => l.sportId === s.id).length;
-    return `<div class="card"><div class="sport-tile"><div class="em">${esc(s.emoji || '🏅')}</div><div class="grow"><div class="title">${esc(s.name)}</div><div class="meta">${total} ${total === 1 ? 'sessão registrada' : 'sessões registradas'}${s.days.includes(dow) ? ' · hoje' : ''}</div></div>
+    return `<div class="card"><div class="sport-tile"><div class="em">${esc(s.emoji || '🏅')}</div><div class="grow"><div class="title">${esc(s.name)}</div><div class="meta">${nextSportLabel(s) ? esc(nextSportLabel(s)) + ' · ' : ''}${total} ${total === 1 ? 'sessão' : 'sessões'}</div></div>
       <button class="tick press ${on ? 'on' : ''}" data-act="toggle-sport" data-id="${s.id}" data-date="${td}" aria-label="Fiz hoje">${ICON.check}</button></div>
-      <div class="row" style="margin-top:12px"><div class="chips grow">${s.days.length ? [...s.days].sort().map(d => `<span class="chip sport">${DOW[d]}</span>`).join('') : '<span class="meta">Sem dia fixo</span>'}</div><button class="btn sm ghost press" data-act="edit-sport" data-id="${s.id}">Editar</button></div></div>`;
+      <div class="row" style="margin-top:12px"><div class="chips grow">${s.days.length ? [...s.days].sort().map(d => `<span class="chip sport">${DOW[d]}${sportTime(s, d) ? ' · ' + sportTime(s, d) : ''}</span>`).join('') : '<span class="meta">Sem dia fixo</span>'}</div><button class="btn sm ghost press" data-act="edit-sport" data-id="${s.id}">Editar</button></div></div>`;
   }).join('');
   return `<div class="row" style="margin-top:6px"><h1 class="grow">Esportes</h1><button class="btn sm primary press" data-act="new-sport">${ICON.plus} Novo</button></div>
   <div class="sub">Futebol, corrida, trilha, luta… com os dias da semana em que você pratica.</div>
@@ -617,8 +655,8 @@ addEventListener('popstate', () => {
 function closeTopSheet() { if (sheetStack.length) history.back(); }
 
 const dayPicker = sel => `<div class="daypick">${DOW.map((d, i) => `<button type="button" class="press ${sel.includes(i) ? 'on' : ''}" data-dow="${i}">${d}</button>`).join('')}</div>`;
-const bindDayPicker = (root, arr) => $$('[data-dow]', root).forEach(b => b.onclick = () => {
-  const i = +b.dataset.dow, k = arr.indexOf(i); k >= 0 ? arr.splice(k, 1) : arr.push(i); b.classList.toggle('on'); haptic(8);
+const bindDayPicker = (root, arr, onChange) => $$('[data-dow]', root).forEach(b => b.onclick = () => {
+  const i = +b.dataset.dow, k = arr.indexOf(i); k >= 0 ? arr.splice(k, 1) : arr.push(i); b.classList.toggle('on'); haptic(8); onChange && onChange();
 });
 
 /* ---------- Editor de treino ---------- */
@@ -678,19 +716,34 @@ function editWorkout(id) {
 const EMOJIS = ['⚽','🏃','🚴','🏊','🥊','🥋','🏐','🏀','🎾','🏍️','🧗','🧘','🏓','⛰️','🤸','🏅'];
 function editSport(id) {
   const orig = S.sports.find(s => s.id === id);
-  const s = orig ? JSON.parse(JSON.stringify(orig)) : { id: uid(), name: '', emoji: '⚽', days: [] };
+  const s = orig ? JSON.parse(JSON.stringify(orig)) : { id: uid(), name: '', emoji: '⚽', days: [], times: {} };
+  s.times = s.times || {};
   sheet({
     title: orig ? 'Editar esporte' : 'Novo esporte',
     body: `<label class="f">Esporte</label><input class="input" id="sName" placeholder="Ex.: Futebol, Corrida, Trilha" value="${esc(s.name)}">
       <label class="f">Ícone</label><div class="emojis">${EMOJIS.map(e => `<button class="press ${e === s.emoji ? 'on' : ''}" data-em="${e}">${e}</button>`).join('')}</div>
       <label class="f">Dias da semana</label>${dayPicker(s.days)}
+      <label class="f">Horário do treino</label><div id="sTimes"></div>
       ${orig ? `<button class="btn danger block press" id="delS" style="margin-top:22px">${ICON.trash} Excluir esporte</button>` : ''}`,
     foot: `<button class="btn primary block press" id="saveS">Salvar</button>`,
     onMount(el) {
-      bindDayPicker(el, s.days);
+      const drawTimes = () => {
+        const box = $('#sTimes', el), ds = [...s.days].sort();
+        if (!ds.length) { box.innerHTML = '<div class="meta">Escolha os dias acima para definir o horário de cada um.</div>'; return; }
+        const vals = [...new Set(ds.map(d => s.times[d]).filter(Boolean))];
+        if (vals.length === 1) ds.forEach(d => { if (!s.times[d]) s.times[d] = vals[0]; });
+        box.innerHTML = `<div class="card" style="padding:4px 16px">${ds.length > 1 ? `<div class="time-row"><div class="grow" style="font-weight:650">Mesmo horário em todos</div><input type="time" data-tall value="${vals.length === 1 ? vals[0] : ''}"></div>` : ''}${ds.map(d => `<div class="time-row"><div class="grow">${DOW_L[d].replace(/^./, x => x.toUpperCase())}</div><input type="time" data-tday="${d}" value="${s.times[d] || ''}"></div>`).join('')}</div><div class="meta" style="margin-top:6px">Opcional. Aparece em Hoje, no calendário e no PDF.</div>`;
+      };
+      bindDayPicker(el, s.days, drawTimes); drawTimes();
+      el.addEventListener('input', e => {
+        const t = e.target;
+        if (t.dataset.tday !== undefined) s.times[t.dataset.tday] = t.value;
+        if (t.dataset.tall !== undefined) { s.days.forEach(d => { s.times[d] = t.value; }); $$('[data-tday]', el).forEach(i => { i.value = t.value; }); }
+      });
       $$('[data-em]', el).forEach(b => b.onclick = () => { s.emoji = b.dataset.em; $$('[data-em]', el).forEach(x => x.classList.toggle('on', x === b)); haptic(8); });
       $('#saveS', el).onclick = () => {
         s.name = $('#sName', el).value.trim(); if (!s.name) { toast('Dê um nome ao esporte'); return; }
+        s.times = Object.fromEntries(Object.entries(s.times).filter(([d, v]) => v && s.days.includes(+d)));
         const k = S.sports.findIndex(x => x.id === s.id); k >= 0 ? (S.sports[k] = s) : S.sports.push(s);
         save(); haptic([10, 40, 10]); toast('Esporte salvo'); closeTopSheet(); render();
       };
@@ -716,10 +769,11 @@ function showDay(ds) {
     const w = ls.map(l => `<div class="card"><div class="row"><div class="grow"><div class="title">${esc(l.name)}</div><div class="meta">${new Date(l.start).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · ${fmtDur(l.end - l.start)} · ${fmtKg(l.volume || 0)} kg</div></div><button class="mini press" data-del-log="${l.id}" aria-label="Apagar">${ICON.trash}</button></div>
       ${l.exercises.map(e => { const done = e.sets.filter(s => s.done); return done.length ? `<div class="list-row" style="padding:10px 0"><div class="grow" style="font-weight:600;font-size:14px">${esc(e.name)}</div><div class="meta" style="text-align:right">${done.map(s => `${fmtKg(num(s.w))}×${s.r}`).join(' · ')}</div></div>` : ''; }).join('')}</div>`).join('');
     const sp = S.sports.map(s => { const on = sportLogsOn(ds).some(l => l.sportId === s.id);
-      return `<div class="list-row"><div class="em" style="font-size:22px">${esc(s.emoji)}</div><div class="grow" style="font-weight:600">${esc(s.name)}${s.days.includes(dow) ? ' <span class="meta">· planejado</span>' : ''}</div><button class="tick press ${on ? 'on' : ''}" data-tog="${s.id}">${ICON.check}</button></div>`; }).join('');
+      return `<div class="list-row"><div class="em" style="font-size:22px">${esc(s.emoji)}</div><div class="grow" style="font-weight:600">${esc(s.name)}${s.days.includes(dow) ? ` <span class="meta">· planejado${sportTime(s, dow) ? ' às ' + sportTime(s, dow) : ''}</span>` : ''}</div><button class="tick press ${on ? 'on' : ''}" data-tog="${s.id}">${ICON.check}</button></div>`; }).join('');
     const planned = workoutsOn(dow).map(x => esc(x.name)).join(', ');
     return `${w || `<div class="empty" style="padding:18px">Nenhum treino de musculação registrado.${planned ? `<br>Planejado: <b>${planned}</b>` : ''}</div>`}
       ${S.sports.length ? `<label class="f">Esportes neste dia</label><div class="card" style="padding:4px 16px">${sp}</div>` : ''}
+      ${waterOn(ds) ? `<label class="f">Água</label><div class="card row"><span style="color:var(--water)">${ICON.drop}</span><div class="grow" style="font-weight:650">${fmtL(waterOn(ds))} L</div><div class="meta" style="margin:0">meta ${fmtL(goalMl())} L${waterOn(ds) >= goalMl() ? ' ✓' : ''}</div></div>` : ''}
       ${!ls.length && S.workouts.length && ds <= todayStr() ? `<label class="f">Esqueceu de registrar?</label><button class="btn ghost block press" data-manual>Registrar treino neste dia</button>` : ''}`;
   };
   sheet({
@@ -993,7 +1047,7 @@ function openTimer() {
 
 /* ============ Ajustes ============ */
 let deferredInstall, eggN = 0, eggT = 0;
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
 function openSettings() {
   const st = S.settings;
@@ -1006,6 +1060,7 @@ function openSettings() {
       <div class="presets" style="margin-top:0">${[45, 60, 90, 120].map(s => `<button class="press" data-rest-def="${s}" style="${st.rest === s ? 'background:var(--navy);color:var(--surface)' : ''}">${fmtClock(s)}</button>`).join('')}</div>
       <label class="f">Preferências</label>
       <div class="card" style="padding:0 16px">
+        <div class="list-row"><div class="grow">Lembrete de água<div class="meta">${S.water.enabled ? `Meta ${fmtL(goalMl())} L · a cada ${S.water.interval} min` : 'Desligado'}</div></div><button class="btn sm ghost press" data-open-water>Ajustar</button></div>
         <div class="list-row"><div class="grow">Vibração</div><button class="switch ${st.vibrate ? 'on' : ''}" data-sw="vibrate"></button></div>
         <div class="list-row"><div class="grow">Som ao fim do descanso</div><button class="switch ${st.sound ? 'on' : ''}" data-sw="sound"></button></div>
         <div class="list-row"><div class="grow">Atualizar cargas automaticamente<div class="meta">Desligado: o Athon pergunta ao concluir o treino</div></div><button class="switch ${st.autoUpdate ? 'on' : ''}" data-sw="autoUpdate"></button></div>
@@ -1028,6 +1083,7 @@ function openSettings() {
         const th = t.closest('[data-theme-set]'); if (th) { st.theme = th.dataset.themeSet; save(); applyTheme(); haptic(10); $$('[data-theme-set]', el).forEach(b => b.classList.toggle('on', b === th)); }
         if (t.closest('[data-pdf]')) { haptic(10); try { await downloadFile(`athon-treinos-${todayStr()}.pdf`, buildPdf(), 'application/pdf'); } catch (err) { toast('Erro ao gerar o PDF'); } }
         if (t.closest('[data-check-upd]')) checkUpdate();
+        if (t.closest('[data-open-water]')) { closeTopSheet(); setTimeout(openWater, 340); }
         if (t.closest('[data-egg]')) { eggN = Date.now() - eggT < 900 ? eggN + 1 : 1; eggT = Date.now(); if (eggN >= 5) { $('#credit', el).classList.add('on'); haptic([10, 30, 10, 30, 60]); eggN = 0; } }
         const sw = t.closest('[data-sw]'); if (sw) { st[sw.dataset.sw] = !st[sw.dataset.sw]; sw.classList.toggle('on'); haptic(10); save(); }
         const rd = t.closest('[data-rest-def]'); if (rd) { st.rest = +rd.dataset.restDef; save(); $$('[data-rest-def]', el).forEach(b => b.style.cssText = b === rd ? 'background:var(--navy);color:var(--surface)' : ''); haptic(8); }
@@ -1051,7 +1107,7 @@ function openSettings() {
         const f = e.target.files[0]; if (!f) return;
         try { const j = JSON.parse(await f.text()); const d = j.data || j; if (!Array.isArray(d.workouts)) throw 0;
           if (!await ask(`Substituir os dados atuais pelo backup (${d.workouts.length} treinos, ${(d.logs || []).length} registros)?`, 'Restaurar', true)) return;
-          S = Object.assign(defaults(), d); S.settings = Object.assign(defaults().settings, d.settings); save(true); applyTheme(); closeTopSheet(); render(); toast('Backup restaurado');
+          S = Object.assign(defaults(), d); S.settings = Object.assign(defaults().settings, d.settings); S.water = Object.assign(defaults().water, d.water); S.water.logs = S.water.logs || {}; save(true); applyTheme(); closeTopSheet(); render(); toast('Backup restaurado');
         } catch { toast('Arquivo inválido'); }
       };
     }
@@ -1059,83 +1115,417 @@ function openSettings() {
 }
 
 
+/* ============ Água: meta, registro e lembretes ============ */
+const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+const nowMin = (d = new Date()) => d.getHours() * 60 + d.getMinutes();
+const hhmm = ts => new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const fmtL = ml => (Math.round(ml / 10) / 100).toString().replace('.', ',');
+const waterLogsOn = d => S.water.logs[d] || [];
+const waterOn = d => waterLogsOn(d).reduce((a, x) => a + (+x.ml || 0), 0);
+const waterToday = () => waterOn(todayStr());
+const goalMl = () => Math.round(S.water.goal * 1000);
+function inQuiet(d = new Date()) {
+  const s = toMin(S.water.quietStart), e = toMin(S.water.quietEnd), m = nowMin(d);
+  if (s === e) return false;
+  return s < e ? m >= s && m < e : m >= s || m < e;
+}
+// início da janela de lembretes de hoje (fim do horário silencioso da madrugada)
+function windowStart() {
+  const s = toMin(S.water.quietStart), e = toMin(S.water.quietEnd), x = new Date(); x.setHours(0, 0, 0, 0);
+  if (s > e) x.setMinutes(e);
+  return x.getTime();
+}
+function nextWaterAt() {
+  const W = S.water;
+  const last = Math.max(W.lastRemind || 0, windowStart(), ...waterLogsOn(todayStr()).map(x => x.t || 0));
+  let t = last + W.interval * 60000;
+  if (inQuiet(new Date(t))) { const n = new Date(t); n.setHours(0, toMin(W.quietEnd), 0, 0); if (n.getTime() <= t) n.setDate(n.getDate() + 1); t = n.getTime(); }
+  return t;
+}
+function waterStatus() {
+  const W = S.water, ml = waterToday(), g = goalMl();
+  if (ml >= g) return 'Meta do dia batida ✓';
+  const left = `Faltam ${fmtL(g - ml)} L`;
+  if (!W.enabled) return left + ' · lembretes desligados';
+  if (inQuiet()) return `${left} · lembretes voltam às ${W.quietEnd}`;
+  const n = nextWaterAt();
+  return `${left} · próximo lembrete ${n <= Date.now() ? 'agora' : 'às ' + hhmm(n)}`;
+}
+function waterCard() {
+  const W = S.water, ml = waterToday(), pct = Math.min(1, ml / (goalMl() || 1)), big = W.cup >= 500 ? 750 : 500;
+  return `<h2>Água</h2><div class="card">
+    <div class="water"><div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" stroke="color-mix(in srgb,var(--water) 16%,transparent)"/><circle cx="32" cy="32" r="27" stroke="currentColor" stroke-linecap="round" stroke-dasharray="169.65" stroke-dashoffset="${(169.65 * (1 - pct)).toFixed(2)}" style="transition:stroke-dashoffset .5s ease"/></svg><span class="drop">${ICON.drop}</span></div>
+      <div class="grow"><div class="big">${fmtL(ml)} <small>de ${fmtL(goalMl())} L</small></div><div class="meta">${waterStatus()}</div></div></div>
+    <div class="wbtns"><button class="wbtn press" data-act="drink" data-ml="${W.cup}">+ ${W.cup} ml</button><button class="wbtn press" data-act="drink" data-ml="${big}">+ ${big} ml</button>
+      <button class="wbtn icon press" data-act="drink-undo" aria-label="Desfazer último copo">${ICON.undo}</button><button class="wbtn icon press" data-act="water" aria-label="Ajustes da água">${ICON.sliders}</button></div></div>`;
+}
+function addWater(ml) {
+  ml = Math.round(+ml); if (!(ml > 0)) return;
+  const td = todayStr(), before = waterToday();
+  (S.water.logs[td] = S.water.logs[td] || []).push({ t: Date.now(), ml });
+  save(); hideWaterBanner();
+  if (before < goalMl() && before + ml >= goalMl()) { haptic([20, 60, 20, 60, 40]); toast('Meta de água batida! 💧'); }
+  else { haptic([10, 30, 10]); toast(`+${ml} ml · ${fmtL(before + ml)} L hoje`); }
+  refreshWater();
+}
+function undoWater() {
+  const l = S.water.logs[todayStr()];
+  if (!l || !l.length) { toast('Nada para desfazer hoje'); return; }
+  const x = l.pop(); save(); haptic(10); toast(`−${x.ml} ml`); refreshWater();
+}
+let waterSheetDraw = null;
+function refreshWater() { if (tab === 'hoje' && !$('#session').classList.contains('on')) render(); waterSheetDraw && waterSheetDraw(); }
+
+function showWaterBanner() {
+  const W = S.water;
+  $('#wbMeta').textContent = `Faltam ${fmtL(goalMl() - waterToday())} L para a meta de hoje`;
+  $('#wbAdd').textContent = `+${W.cup} ml`;
+  $('#wbanner').classList.add('on'); haptic([80, 60, 80]); beep(2);
+  clearTimeout(showWaterBanner.t); showWaterBanner.t = setTimeout(hideWaterBanner, 20000);
+}
+function hideWaterBanner() { $('#wbanner').classList.remove('on'); }
+$('#wbAdd').onclick = () => addWater(S.water.cup);
+$('#wbX').onclick = () => { haptic(8); hideWaterBanner(); };
+
+function checkWater() {
+  const W = S.water;
+  if (!W.enabled || waterToday() >= goalMl() || inQuiet() || Date.now() < nextWaterAt()) return;
+  const granted = 'Notification' in window && Notification.permission === 'granted';
+  if (document.hidden && !granted) return; // espera o app voltar para avisar
+  W.lastRemind = Date.now(); save();
+  if (document.hidden) {
+    navigator.serviceWorker?.ready.then(reg => reg.showNotification('Hora de beber água 💧', {
+      body: `Faltam ${fmtL(goalMl() - waterToday())} L para a meta de hoje`, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png',
+      tag: 'water', renotify: true, vibrate: [120, 80, 120], actions: [{ action: 'drink', title: `+${W.cup} ml` }] })).catch(() => {});
+  } else showWaterBanner();
+  if (tab === 'hoje' && !sheetStack.length) render();
+}
+setInterval(checkWater, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkWater, 800); });
+
+function openWater() {
+  const W = S.water;
+  const notifTxt = () => !('Notification' in window) ? 'Este aparelho não permite notificações' : Notification.permission === 'granted' ? 'Ativado · avisa com o app em 2º plano' : Notification.permission === 'denied' ? 'Bloqueado nas configurações do navegador' : 'Toque em Ativar para receber com o app minimizado';
+  sheet({
+    title: 'Água',
+    body: '<div id="wBody"></div>',
+    onClose() { waterSheetDraw = null; },
+    onMount(el) {
+      const body = $('#wBody', el);
+      const draw = () => {
+        const ml = waterToday(), g = goalMl(), list = waterLogsOn(todayStr());
+        const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return { d, v: waterOn(ymd(d)) }; });
+        const mx = Math.max(g, ...days.map(x => x.v)) || 1;
+        body.innerHTML = `
+          <div class="big-time" style="font-size:44px;color:var(--water);margin:4px 0 0">${fmtL(ml)} L</div>
+          <div class="sub" style="text-align:center">de ${fmtL(g)} L · ${waterStatus()}</div>
+          <div class="progress" style="margin:14px 0 4px"><i style="width:${Math.min(100, ml / g * 100)}%;background:var(--water)"></i></div>
+          <div class="presets">${[150, 200, 250, 300, 350, 500, 750, 1000].map(v => `<button class="press" data-add="${v}" style="background:color-mix(in srgb,var(--water) 12%,transparent);color:var(--water)">${v >= 1000 ? '1 L' : v}</button>`).join('')}</div>
+          <div class="row" style="margin-top:8px"><input class="input grow" id="wCustom" inputmode="numeric" placeholder="Outra quantidade (ml)"><button class="btn ghost press" data-add-custom style="height:50px">Adicionar</button></div>
+          ${list.length ? `<label class="f">Hoje</label><div class="card" style="padding:0 16px">${list.map((x, i) => `<div class="list-row" style="padding:11px 0"><span style="color:var(--water)">${ICON.drop}</span><div class="grow" style="font-weight:650">${x.ml} ml</div><span class="meta" style="margin:0">${hhmm(x.t)}</span><button class="mini press" data-wdel="${i}" aria-label="Apagar">${ICON.trash}</button></div>`).reverse().join('')}</div>` : ''}
+          <label class="f">Últimos 7 dias</label>
+          <div class="card"><div class="wbars">${days.map(x => `<div><span style="font-variant-numeric:tabular-nums">${x.v ? fmtL(x.v) : ''}</span><i class="${x.v >= g ? 'ok' : ''}" style="height:${Math.max(4, x.v / mx * 80)}px"></i>${DOW[x.d.getDay()][0]}</div>`).join('')}</div></div>
+          <label class="f">Meta diária</label>
+          <div class="stepper"><button class="press" data-goal="-0.25" aria-label="Diminuir">−</button><input class="input" id="wGoal" inputmode="decimal" value="${fmtL(g)}"><button class="press" data-goal="0.25" aria-label="Aumentar">+</button></div>
+          <div class="meta" style="margin-top:6px">Em litros. Ex.: 3 = três litros por dia.</div>
+          <label class="f">Lembrar a cada</label>
+          <div class="presets" style="margin-top:0">${[30, 45, 60, 90].map(v => `<button class="press" data-int="${v}" style="${W.interval === v ? 'background:var(--water);color:#fff' : ''}">${v} min</button>`).join('')}</div>
+          <div class="row" style="margin-top:8px"><span class="sub grow">Ou personalizado (minutos)</span><input class="input" id="wInt" inputmode="numeric" style="width:110px;text-align:center" value="${W.interval}"></div>
+          <label class="f">Não lembrar entre</label>
+          <div class="qrow"><div><div class="meta" style="margin:0 0 4px">De</div><input class="input" type="time" id="wQs" value="${W.quietStart}"></div><div><div class="meta" style="margin:0 0 4px">Até</div><input class="input" type="time" id="wQe" value="${W.quietEnd}"></div></div>
+          <div class="meta" style="margin-top:6px">Ex.: 22:00 até 07:00 para não ser acordado à noite.</div>
+          <label class="f">Tamanho do copo (botão rápido)</label>
+          <div class="presets" style="margin-top:0">${[200, 250, 300, 500].map(v => `<button class="press" data-cup="${v}" style="${W.cup === v ? 'background:var(--water);color:#fff' : ''}">${v} ml</button>`).join('')}</div>
+          <label class="f">Lembretes</label>
+          <div class="card" style="padding:0 16px">
+            <div class="list-row"><div class="grow">Lembrete de água</div><button class="switch ${W.enabled ? 'on' : ''}" data-wsw></button></div>
+            <div class="list-row"><div class="grow">Aviso no celular<div class="meta">${notifTxt()}</div></div>${'Notification' in window && Notification.permission !== 'granted' && Notification.permission !== 'denied' ? '<button class="btn sm ghost press" data-wnotif>Ativar</button>' : ''}</div>
+          </div>
+          <div class="meta" style="margin-top:8px">Com o app aberto ou minimizado o aviso chega no horário. Com o app totalmente fechado, o celular pode atrasar ou segurar o aviso: isso é uma limitação dos apps instalados pelo navegador.</div>`;
+      };
+      waterSheetDraw = draw;
+      body.addEventListener('click', async e => {
+        const t = e.target, W = S.water;
+        const a = t.closest('[data-add]'); if (a) { addWater(+a.dataset.add); return; }
+        if (t.closest('[data-add-custom]')) { const v = parseInt($('#wCustom', el).value); if (v > 0 && v <= 5000) addWater(v); else toast('Digite a quantidade em ml'); return; }
+        const d = t.closest('[data-wdel]'); if (d) { waterLogsOn(todayStr()).splice(+d.dataset.wdel, 1); save(); haptic(10); refreshWater(); return; }
+        const gl = t.closest('[data-goal]'); if (gl) { W.goal = Math.min(10, Math.max(0.5, Math.round((W.goal + +gl.dataset.goal) * 100) / 100)); haptic(8); save(); refreshWater(); return; }
+        const it = t.closest('[data-int]'); if (it) { W.interval = +it.dataset.int; W.lastRemind = 0; haptic(8); save(); refreshWater(); return; }
+        const cp = t.closest('[data-cup]'); if (cp) { W.cup = +cp.dataset.cup; haptic(8); save(); refreshWater(); return; }
+        if (t.closest('[data-wsw]')) { W.enabled = !W.enabled; haptic(10); save(); refreshWater(); toast(W.enabled ? 'Lembretes de água ligados' : 'Lembretes de água desligados'); return; }
+        if (t.closest('[data-wnotif]')) { const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Avisos ativados' : 'Permissão negada'); draw(); }
+      });
+      body.addEventListener('change', e => {
+        const t = e.target, W = S.water;
+        if (t.id === 'wGoal') { const v = num(t.value); if (v >= 0.5 && v <= 10) W.goal = Math.round(v * 100) / 100; else toast('Meta entre 0,5 e 10 litros'); }
+        else if (t.id === 'wInt') { const v = parseInt(t.value); if (v >= 10 && v <= 480) { W.interval = v; W.lastRemind = 0; } else toast('Intervalo entre 10 e 480 minutos'); }
+        else if (t.id === 'wQs' && t.value) W.quietStart = t.value;
+        else if (t.id === 'wQe' && t.value) W.quietEnd = t.value;
+        else return;
+        save(); refreshWater();
+      });
+      draw();
+    }
+  });
+}
+
+/* ============ Horário dos esportes ============ */
+function nextSportLabel(s) {
+  const now = new Date(), dow = now.getDay(), cur = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  for (let i = 0; i < 8; i++) {
+    const d = (dow + i) % 7; if (!s.days.includes(d)) continue;
+    const t = sportTime(s, d);
+    if (i === 0 && t && t < cur) continue;
+    const when = i === 0 ? 'hoje' : i === 1 ? 'amanhã' : DOW_L[d];
+    return `Próximo: ${when}${t ? ' às ' + t : ''}`;
+  }
+  return '';
+}
+
 /* ============ PDF (gerado no próprio aparelho, funciona offline) ============ */
+// larguras reais da Helvetica (caracteres 32–126), para alinhar e quebrar texto com precisão
+const HV = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584], HB = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
 function buildPdf() {
-  const W = 595.28, H = 841.89, M = 44, pages = []; let c, y;
-  const NAVY = [0.075, 0.157, 0.357], INK = [0.055, 0.082, 0.149], MUTED = [0.45, 0.48, 0.55], LINE = [0.88, 0.9, 0.93], TINT = [0.914, 0.933, 0.973];
-  const WIN = { '—': 151, '–': 150, '•': 149, '’': 146, '‘': 145, '“': 147, '”': 148, '…': 133, '→': 187 };
-  const enc = s => { let o = ''; for (const ch of String(s)) { const cp = ch.codePointAt(0); const b = WIN[ch] ?? (cp < 256 ? cp : 63); const x = String.fromCharCode(b); o += '()\\'.includes(x) ? '\\' + x : x; } return o; };
-  const cw = (ch, bold) => { let w = /[il.,;:'|!jtfr ]/.test(ch) ? .28 : /[mwMW]/.test(ch) ? .85 : /[A-Z]/.test(ch) ? .68 : /[0-9]/.test(ch) ? .556 : .53; return bold ? w * 1.07 : w; };
-  const tw = (s, size, bold) => [...String(s)].reduce((a, ch) => a + cw(ch, bold), 0) * size;
-  const rgb = (col, op) => `${col.map(v => v.toFixed(3)).join(' ')} ${op}`;
-  const text = (x, yy, s, size = 10, bold = false, col = INK, align = 'l') => { if (align === 'r') x -= tw(s, size, bold); c.push(`BT ${rgb(col, 'rg')} /${bold ? 'F2' : 'F1'} ${size} Tf ${x.toFixed(2)} ${yy.toFixed(2)} Td (${enc(s)}) Tj ET`); };
-  const rect = (x, yy, w, hh, col) => c.push(`${rgb(col, 'rg')} ${x.toFixed(2)} ${yy.toFixed(2)} ${w.toFixed(2)} ${hh.toFixed(2)} re f`);
-  const hline = (yy, col = LINE) => c.push(`${rgb(col, 'RG')} 0.6 w ${M} ${yy.toFixed(2)} m ${W - M} ${yy.toFixed(2)} l S`);
-  const fit = (s, size, maxW, bold) => { s = String(s); if (tw(s, size, bold) <= maxW) return s; while (s.length > 1 && tw(s + '…', size, bold) > maxW) s = s.slice(0, -1); return s + '…'; };
-  const wrap = (s, size, maxW) => { const out = []; let line = ''; String(s).split(' ').forEach(wd => { const t = line ? line + ' ' + wd : wd; if (tw(t, size) > maxW && line) { out.push(line); line = wd; } else line = t; }); if (line) out.push(line); return out; };
-  const newPage = () => { c = []; pages.push(c); y = H - M;
-    if (pages.length > 1) { text(M, y - 6, 'ATHON', 9, true, NAVY); hline(y - 14); y -= 34; } };
-  const need = hh => { if (y - hh < M + 24) newPage(); };
-  const section = t => { need(60); y -= 8; text(M, y, t, 15, true, NAVY); y -= 10; hline(y, NAVY); y -= 20; };
-  const dateBR = ds => parseYmd(ds).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+  const W = 595.28, H = 841.89, M = 40, CW = W - 2 * M, pages = []; let c, y;
+  const NAVY = [0.075, 0.157, 0.357], NAVY2 = [0.118, 0.227, 0.482], INK = [0.055, 0.082, 0.149], MUTED = [0.45, 0.48, 0.55],
+    LINE = [0.886, 0.898, 0.925], TINT = [0.914, 0.933, 0.973], ZEBRA = [0.965, 0.969, 0.98], WHITE = [1, 1, 1], SOFT = [0.76, 0.81, 0.92],
+    SPORT = [0.878, 0.478, 0.18], SPORTBG = [0.992, 0.937, 0.894], OK = [0.118, 0.62, 0.416], BAD = [0.839, 0.271, 0.271],
+    WATER = [0.169, 0.525, 0.812], WATERBG = [0.82, 0.9, 0.97];
+  const WIN = { '—': 151, '–': 150, '•': 149, '’': 146, '‘': 145, '“': 147, '”': 148, '…': 133, '→': 187, '✓': -1 };
+  const cpOk = ch => WIN[ch] !== undefined ? WIN[ch] >= 0 : ch.codePointAt(0) < 256;
+  const enc = s => { let o = ''; for (const ch of String(s)) { if (!cpOk(ch)) continue; const x = String.fromCharCode(WIN[ch] ?? ch.codePointAt(0)); o += '()\\'.includes(x) ? '\\' + x : x; } return o; };
+  const cw = (ch, bold) => {
+    if (!cpOk(ch)) return 0;
+    if (ch === '—' || ch === '…') return 1000; if (ch === '•') return 350; if (ch === '→') return 556;
+    let code = ch.codePointAt(0);
+    if (code < 32 || code > 126) { code = ch.normalize('NFD').codePointAt(0); if (code < 32 || code > 126) return 556; }
+    return (bold ? HB : HV)[code - 32];
+  };
+  const clean = s => [...String(s ?? '')].filter(cpOk).join('').replace(/\s+/g, ' ').trim();
+  const tw = (s, size, bold) => [...String(s)].reduce((a, ch) => a + cw(ch, bold), 0) * size / 1000;
+  const f2 = v => v.toFixed(2);
+  const col = (k, op) => `${k.map(v => v.toFixed(3)).join(' ')} ${op}`;
+  const text = (x, yy, s, size = 10, bold = false, k = INK, align = 'l') => {
+    s = clean(s); if (!s) return;
+    if (align === 'r') x -= tw(s, size, bold); else if (align === 'c') x -= tw(s, size, bold) / 2;
+    c.push(`BT ${col(k, 'rg')} /${bold ? 'F2' : 'F1'} ${size} Tf ${f2(x)} ${f2(yy)} Td (${enc(s)}) Tj ET`);
+  };
+  const rect = (x, yy, w, h, k) => c.push(`${col(k, 'rg')} ${f2(x)} ${f2(yy)} ${f2(w)} ${f2(h)} re f`);
+  const rr = (x, yy, w, h, r, k) => {
+    r = Math.min(r, w / 2, h / 2); const q = r * 0.4477;
+    c.push(`${col(k, 'rg')} ${f2(x + r)} ${f2(yy)} m ${f2(x + w - r)} ${f2(yy)} l ${f2(x + w - q)} ${f2(yy)} ${f2(x + w)} ${f2(yy + q)} ${f2(x + w)} ${f2(yy + r)} c ` +
+      `${f2(x + w)} ${f2(yy + h - r)} l ${f2(x + w)} ${f2(yy + h - q)} ${f2(x + w - q)} ${f2(yy + h)} ${f2(x + w - r)} ${f2(yy + h)} c ` +
+      `${f2(x + r)} ${f2(yy + h)} l ${f2(x + q)} ${f2(yy + h)} ${f2(x)} ${f2(yy + h - q)} ${f2(x)} ${f2(yy + h - r)} c ` +
+      `${f2(x)} ${f2(yy + r)} l ${f2(x)} ${f2(yy + q)} ${f2(x + q)} ${f2(yy)} ${f2(x + r)} ${f2(yy)} c h f`);
+  };
+  const hline = (x1, x2, yy, k = LINE, w = 0.6) => c.push(`${col(k, 'RG')} ${w} w ${f2(x1)} ${f2(yy)} m ${f2(x2)} ${f2(yy)} l S`);
+  const fit = (s, size, maxW, bold) => { s = clean(s); if (tw(s, size, bold) <= maxW) return s; while (s.length > 1 && tw(s + '…', size, bold) > maxW) s = s.slice(0, -1); return s.trimEnd() + '…'; };
+  const wrap = (s, size, maxW, bold) => { const out = []; let line = ''; clean(s).split(' ').forEach(wd => { const t = line ? line + ' ' + wd : wd; if (tw(t, size, bold) > maxW && line) { out.push(line); line = wd; } else line = t; }); if (line) out.push(line); return out; };
 
+  // logo vetorial (o mesmo desenho do app)
+  const LOGO = (() => { const d = $('#logo path')?.getAttribute('d') || '', out = []; let cmd = null, n = [];
+    const flush = () => { if (cmd) out.push([cmd, n]); n = []; };
+    d.replace(/([MCLZ])|(-?\d*\.?\d+)/g, (m, k, v) => { if (k) { flush(); cmd = k; } else n.push(+v); return m; }); flush(); return out; })();
+  const logo = (x, top, size, k) => {
+    if (!LOGO.length) return;
+    const s = size / 100, P = (a, b) => `${f2(x + a * s)} ${f2(top - b * s)}`; let o = col(k, 'rg') + ' ';
+    LOGO.forEach(([op, n]) => { if (op === 'M') o += P(n[0], n[1]) + ' m '; else if (op === 'L') o += P(n[0], n[1]) + ' l '; else if (op === 'C') o += `${P(n[0], n[1])} ${P(n[2], n[3])} ${P(n[4], n[5])} c `; else o += 'h '; });
+    c.push(o + 'f*');
+  };
+
+  const newPage = () => {
+    c = []; pages.push(c); y = H - M;
+    if (pages.length > 1) { logo(M, y + 4, 20, NAVY); text(M + 26, y - 10, 'ATHON', 10.5, true, NAVY); text(W - M, y - 10, 'Relatório de treinos', 9, false, MUTED, 'r'); hline(M, W - M, y - 20); y -= 44; }
+  };
+  const need = h => { if (y - h < M + 34) { newPage(); return true; } return false; };
+  const section = (t, sub) => { need(90); y -= 4; text(M, y, t, 16, true, NAVY); if (sub) text(W - M, y, sub, 9, false, MUTED, 'r'); y -= 9; rect(M, y, 26, 2.6, NAVY); y -= 24; };
+  const dateBR = ds => parseYmd(ds).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const daysTxt = (days, fmt) => days.length ? [...days].sort().map(fmt).join('  •  ') : 'Sem dia fixo';
+
+  /* ---------- capa ---------- */
   newPage();
-  // capa
-  rect(0, H - 128, W, 128, NAVY);
-  text(M, H - 70, 'ATHON', 30, true, [1, 1, 1]);
-  text(M, H - 94, 'Relatório de treinos', 12, false, [0.8, 0.85, 0.95]);
+  const BH = 176;
+  rect(0, H - BH, W, BH, NAVY);
+  c.push(`q 0 ${f2(H - BH)} ${f2(W)} ${BH} re W n`); logo(W - 200, H + 24, 250, NAVY2); c.push('Q');
+  logo(M, H - 36, 60, WHITE);
+  text(M + 74, H - 68, 'ATHON', 30, true, WHITE);
+  text(M + 75, H - 88, 'Relatório de treinos', 12.5, false, SOFT);
   const now = new Date();
-  text(W - M, H - 94, 'Gerado em ' + now.toLocaleDateString('pt-BR') + ' às ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), 10, false, [0.8, 0.85, 0.95], 'r');
-  y = H - 160;
+  text(M, H - 134, 'Gerado em ' + now.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }) + ' às ' + hhmm(now), 9.5, false, SOFT);
+  const allDates = [...S.logs, ...S.sportLogs].map(l => l.date).sort();
+  if (allDates.length) text(M, H - 150, `Período: ${dateBR(allDates[0])} a ${dateBR(allDates[allDates.length - 1])}`, 9.5, false, SOFT);
+  y = H - BH - 24;
+
   const totVol = S.logs.reduce((a, l) => a + (l.volume || 0), 0), totTime = S.logs.reduce((a, l) => a + (l.end - l.start), 0);
-  const days = new Set([...S.logs, ...S.sportLogs].map(l => l.date)).size;
-  const boxes = [[String(S.logs.length), 'treinos registrados'], [String(days), 'dias ativos'], [fmtKg(totVol) + ' kg', 'volume total'], [fmtDur(totTime), 'tempo treinando']];
-  const bw = (W - 2 * M - 30) / 4;
-  boxes.forEach(([v, l], i) => { const x = M + i * (bw + 10); rect(x, y - 52, bw, 58, TINT); text(x + 12, y - 18, fit(v, 16, bw - 20, true), 16, true, NAVY); text(x + 12, y - 38, l, 9, false, MUTED); });
-  y -= 84;
+  const actDays = new Set(allDates).size;
+  const boxes = [[String(S.logs.length), 'treinos registrados'], [String(actDays), 'dias ativos'],
+    [totVol >= 1000 ? fmtKg(totVol / 1000) + ' t' : fmtKg(totVol) + ' kg', 'volume levantado'], [fmtDur(totTime), 'tempo treinando']];
+  const bw = (CW - 30) / 4;
+  boxes.forEach(([v, l], i) => { const x = M + i * (bw + 10); rr(x, y - 64, bw, 64, 10, TINT); text(x + 13, y - 30, fit(v, 19, bw - 24, true), 19, true, NAVY); text(x + 13, y - 48, l, 8.5, false, MUTED); });
+  y -= 92;
 
-  section('Meus treinos');
-  if (!S.workouts.length) { text(M, y, 'Nenhum treino cadastrado.', 10, false, MUTED); y -= 20; }
-  const cols = [M, M + 250, M + 310, M + 370, M + 440];
-  S.workouts.forEach(w => {
-    need(70 + Math.min(w.exercises.length, 4) * 20);
-    text(M, y, w.name, 12.5, true); text(W - M, y, w.days.length ? [...w.days].sort().map(d => DOW[d]).join(' · ') : 'Sem dia fixo', 9.5, false, MUTED, 'r'); y -= 18;
-    rect(M, y - 5, W - 2 * M, 18, TINT);
-    ['Exercício', 'Séries', 'Reps', 'Carga', 'Descanso'].forEach((t, i) => text(cols[i] + 6, y, t, 8.5, true, MUTED)); y -= 19;
-    w.exercises.forEach(e => {
-      need(20);
-      text(cols[0] + 6, y, fit(e.name, 10, 236), 10); text(cols[1] + 6, y, String(e.sets), 10); text(cols[2] + 6, y, fit(e.reps, 10, 52), 10);
-      text(cols[3] + 6, y, fmtKg(num(e.weight)) + ' kg', 10); text(cols[4] + 6, y, fmtClock(e.rest), 10); y -= 7; hline(y); y -= 13;
+  /* ---------- semana planejada ---------- */
+  if (S.workouts.length || S.sports.length) {
+    section('Semana planejada');
+    const gw = (CW - 6 * 6) / 7, colsData = DOW.map((d, i) => {
+      const items = [];
+      workoutsOn(i).forEach(w => wrap(w.name, 8, gw - 14, true).slice(0, 3).forEach((t, j) => items.push({ t, k: INK, b: true, dot: j === 0 ? NAVY : null })));
+      [...sportsOn(i)].sort((a, b) => (sportTime(a, i) || '99').localeCompare(sportTime(b, i) || '99')).forEach(s => {
+        if (sportTime(s, i)) items.push({ t: sportTime(s, i), k: SPORT, b: true, dot: SPORT });
+        wrap(s.name, 8, gw - 14).slice(0, 2).forEach((t, j) => items.push({ t, k: SPORT, b: false, dot: !sportTime(s, i) && j === 0 ? SPORT : null }));
+      });
+      return items;
     });
-    y -= 12;
+    const gh = Math.max(84, 34 + Math.max(...colsData.map(x => x.length)) * 11.5 + 8);
+    need(gh + 10);
+    colsData.forEach((items, i) => {
+      const x = M + i * (gw + 6), rest = !items.length;
+      rr(x, y - gh, gw, gh, 8, rest ? ZEBRA : TINT);
+      text(x + gw / 2, y - 17, DOW[i].toUpperCase(), 8.5, true, rest ? MUTED : NAVY, 'c');
+      let yy = y - 36;
+      if (rest) text(x + gw / 2, yy, 'descanso', 8, false, MUTED, 'c');
+      items.forEach(it => { if (it.dot) rr(x + 7, yy + 1.5, 3.5, 3.5, 1.75, it.dot); text(x + 14, yy, it.t, 8, it.b, it.k); yy -= 11.5; });
+    });
+    y -= gh + 26;
+  }
+
+  /* ---------- treinos ---------- */
+  section('Meus treinos', `${S.workouts.length} ${S.workouts.length === 1 ? 'treino' : 'treinos'}`);
+  if (!S.workouts.length) { text(M, y, 'Nenhum treino cadastrado.', 10, false, MUTED); y -= 24; }
+  const TX = { ex: M + 12, se: M + 318, re: M + 378, ca: M + 452, de: W - M - 12 };
+  const tHead = () => { rect(M, y - 20, CW, 20, ZEBRA); [['EXERCÍCIO', TX.ex, 'l'], ['SÉRIES', TX.se, 'r'], ['REPS', TX.re, 'r'], ['CARGA', TX.ca, 'r'], ['DESCANSO', TX.de, 'r']].forEach(([t, x, a]) => text(x, y - 13, t, 7.5, true, MUTED, a)); y -= 20; };
+  S.workouts.forEach(w => {
+    need(34 + 20 + Math.min(w.exercises.length, 4) * 21);
+    rr(M, y - 30, CW, 30, 8, NAVY);
+    text(M + 12, y - 19.5, fit(w.name, 12, CW * 0.55, true), 12, true, WHITE);
+    text(W - M - 12, y - 19, fit(daysTxt(w.days, d => DOW[d]), 9, CW * 0.4), 9, false, SOFT, 'r');
+    y -= 34; tHead();
+    w.exercises.forEach((e, i) => {
+      if (need(21)) tHead();
+      if (i % 2) rect(M, y - 21, CW, 21, [0.98, 0.983, 0.99]);
+      const yy = y - 14;
+      text(TX.ex, yy, fit(e.name, 10, TX.se - TX.ex - 40, true), 10, true);
+      text(TX.se, yy, String(e.sets), 10, false, INK, 'r');
+      text(TX.re, yy, fit(e.reps, 10, 50), 10, false, INK, 'r');
+      text(TX.ca, yy, fmtKg(num(e.weight)) + ' kg', 10, true, NAVY, 'r');
+      text(TX.de, yy, fmtClock(e.rest), 10, false, MUTED, 'r');
+      y -= 21; hline(M, W - M, y);
+    });
+    y -= 22;
   });
 
-  section('Esportes');
-  if (!S.sports.length) { text(M, y, 'Nenhum esporte cadastrado.', 10, false, MUTED); y -= 20; }
-  S.sports.forEach(s => { need(22); const n = S.sportLogs.filter(l => l.sportId === s.id).length;
-    text(M, y, s.name, 11, true); text(M + 200, y, s.days.length ? [...s.days].sort().map(d => DOW_L[d]).join(', ') : 'Sem dia fixo', 10, false, MUTED);
-    text(W - M, y, n + (n === 1 ? ' sessão' : ' sessões'), 10, false, MUTED, 'r'); y -= 8; hline(y); y -= 14; });
-  y -= 6;
+  /* ---------- esportes ---------- */
+  section('Esportes', `${S.sports.length} ${S.sports.length === 1 ? 'esporte' : 'esportes'}`);
+  if (!S.sports.length) { text(M, y, 'Nenhum esporte cadastrado.', 10, false, MUTED); y -= 24; }
+  S.sports.forEach(s => {
+    const n = S.sportLogs.filter(l => l.sportId === s.id).length;
+    const pills = [...s.days].sort().map(d => DOW[d] + (sportTime(s, d) ? ' ' + sportTime(s, d) : ''));
+    // calcula linhas de "pílulas"
+    let px = 0, rows = 1; pills.forEach(p => { const pw = tw(p, 8.5, true) + 16; if (px + pw > CW - 24 && px) { rows++; px = 0; } px += pw + 6; });
+    const h = 40 + rows * 22;
+    need(h + 10);
+    rr(M, y - h, CW, h, 10, ZEBRA);
+    text(M + 14, y - 22, fit(s.name, 12, CW * 0.6, true), 12, true);
+    text(W - M - 14, y - 22, `${n} ${n === 1 ? 'sessão' : 'sessões'}`, 9, false, MUTED, 'r');
+    let x = M + 14, yy = y - 46;
+    if (!pills.length) text(x, yy + 6, 'Sem dia fixo', 9, false, MUTED);
+    pills.forEach(p => { const pw = tw(p, 8.5, true) + 16; if (x + pw > W - M - 10 && x > M + 14) { x = M + 14; yy -= 22; } rr(x, yy, pw, 17, 8.5, SPORTBG); text(x + 8, yy + 5.5, p, 8.5, true, SPORT); x += pw + 6; });
+    y -= h + 10;
+  });
+  y -= 10;
 
-  section('Histórico de treinos');
+  /* ---------- evolução de carga ---------- */
+  const evo = [];
+  S.workouts.forEach(w => w.exercises.forEach(e => { const h = historyFor(e.id); if (h.length) evo.push({ name: e.name, first: h[0].max, last: h[h.length - 1].max, pr: Math.max(...h.map(x => x.max)), n: h.length }); }));
+  if (evo.length) {
+    section('Evolução de carga', 'maior carga usada em cada treino');
+    const EX = { ex: M + 12, n: M + 232, a: M + 305, b: M + 375, pr: M + 445, d: W - M - 12 };
+    const eHead = () => { rect(M, y - 20, CW, 20, ZEBRA); [['EXERCÍCIO', EX.ex, 'l'], ['TREINOS', EX.n, 'r'], ['PRIMEIRA', EX.a, 'r'], ['ÚLTIMA', EX.b, 'r'], ['RECORDE', EX.pr, 'r'], ['EVOLUÇÃO', EX.d, 'r']].forEach(([t, x, a]) => text(x, y - 13, t, 7.5, true, MUTED, a)); y -= 20; };
+    need(60); eHead();
+    evo.forEach(e => {
+      if (need(21)) eHead();
+      const yy = y - 14, d = e.last - e.first;
+      text(EX.ex, yy, fit(e.name, 10, EX.n - EX.ex - 50, true), 10, true);
+      text(EX.n, yy, String(e.n), 10, false, MUTED, 'r');
+      text(EX.a, yy, fmtKg(e.first) + ' kg', 10, false, INK, 'r');
+      text(EX.b, yy, fmtKg(e.last) + ' kg', 10, false, INK, 'r');
+      text(EX.pr, yy, fmtKg(e.pr) + ' kg', 10, true, NAVY, 'r');
+      text(EX.d, yy, (d > 0 ? '+' : '') + fmtKg(d) + ' kg', 10, true, d > 0 ? OK : d < 0 ? BAD : MUTED, 'r');
+      y -= 21; hline(M, W - M, y);
+    });
+    y -= 26;
+  }
+
+  /* ---------- hidratação ---------- */
+  const wDays = [...Array(14)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); return { d, v: waterOn(ymd(d)) }; });
+  if (wDays.some(x => x.v)) {
+    const g = goalMl(), withData = wDays.filter(x => x.v), avg = withData.reduce((a, x) => a + x.v, 0) / withData.length, hit = wDays.filter(x => x.v >= g).length;
+    section('Hidratação', `meta ${fmtL(g)} L por dia · lembrete a cada ${S.water.interval} min`);
+    need(190);
+    const sb = (CW - 20) / 3;
+    [[fmtL(avg) + ' L', 'média nos dias registrados'], [hit + ' de 14', 'dias com a meta batida'], [fmtL(waterToday()) + ' L', 'bebidos hoje']].forEach(([v, l], i) => {
+      const x = M + i * (sb + 10); rr(x, y - 52, sb, 52, 10, [0.925, 0.957, 0.988]); text(x + 13, y - 25, v, 16, true, WATER); text(x + 13, y - 41, l, 8.5, false, MUTED);
+    });
+    y -= 72;
+    const ch = 96, mx = Math.max(g, ...wDays.map(x => x.v)) * 1.12, bwid = CW / 14, base = y - ch;
+    const gy = base + g / mx * ch;
+    c.push(`${col(WATER, 'RG')} 0.8 w [3 3] 0 d ${f2(M)} ${f2(gy)} m ${f2(W - M)} ${f2(gy)} l S [] 0 d`);
+    wDays.forEach((x, i) => {
+      const bx = M + i * bwid + bwid * 0.2, bh = Math.max(2, x.v / mx * ch);
+      if (x.v) { rr(bx, base, bwid * 0.6, bh, Math.min(4, bwid * 0.3), x.v >= g ? WATER : WATERBG); text(bx + bwid * 0.3, base + bh + 4, fmtL(x.v), 7, false, MUTED, 'c'); }
+      else rect(bx, base, bwid * 0.6, 1.5, LINE);
+      text(bx + bwid * 0.3, base - 12, String(x.d.getDate()), 7.5, false, MUTED, 'c');
+    });
+    text(W - M, gy + 4, 'meta', 7.5, true, WATER, 'r');
+    y = base - 40;
+  }
+
+  /* ---------- histórico ---------- */
+  section('Histórico de treinos', `${S.logs.length} ${S.logs.length === 1 ? 'treino' : 'treinos'}`);
   const logs = [...S.logs].sort((a, b) => b.date.localeCompare(a.date) || b.start - a.start);
-  if (!logs.length) { text(M, y, 'Nenhum treino concluído ainda.', 10, false, MUTED); y -= 20; }
+  if (!logs.length) { text(M, y, 'Nenhum treino concluído ainda.', 10, false, MUTED); y -= 24; }
+  const HX = M + 62, NAMEW = 138, SETX = HX + NAMEW + 8, SETW = W - M - SETX;
   logs.forEach(l => {
-    const lines = [];
+    const rows = [];
     l.exercises.forEach(e => { const d = e.sets.filter(s => s.done); if (!d.length) return;
-      wrap(e.name + ':  ' + d.map(s => `${fmtKg(num(s.w))} kg × ${s.r}`).join('   '), 9.5, W - 2 * M - 14).forEach((t, i) => lines.push([t, i === 0])); });
-    need(34 + Math.min(lines.length, 3) * 14);
-    text(M, y, l.name, 11.5, true); text(W - M, y, dateBR(l.date), 9.5, false, MUTED, 'r'); y -= 14;
-    text(M, y, `Duração ${fmtHMS(l.end - l.start)}   •   Volume ${fmtKg(l.volume || 0)} kg   •   ${l.exercises.reduce((a, e) => a + e.sets.filter(s => s.done).length, 0)} séries`, 9, false, MUTED); y -= 16;
-    lines.forEach(([t, first]) => { need(14); text(M + (first ? 8 : 18), y, t, 9.5); y -= 13.5; });
-    y -= 6; hline(y); y -= 16;
+      const ls = wrap(d.map(s => `${fmtKg(num(s.w))} kg × ${s.r}`).join(' • '), 9, SETW);
+      rows.push({ name: fit(e.name, 9, NAMEW, true), ls }); });
+    const lines = rows.reduce((a, r) => a + r.ls.length, 0);
+    const h = Math.max(50, 38 + lines * 13);
+    need(Math.min(h, 160) + 16);
+    const d = parseYmd(l.date);
+    rr(M, y - 50, 48, 50, 10, TINT);
+    text(M + 24, y - 25, String(d.getDate()), 18, true, NAVY, 'c');
+    text(M + 24, y - 40, MONTHS[d.getMonth()].slice(0, 3).toUpperCase(), 7.5, true, MUTED, 'c');
+    text(HX, y - 13, fit(l.name, 11.5, CW * 0.6, true), 11.5, true);
+    const nS = l.exercises.reduce((a, e) => a + e.sets.filter(s => s.done).length, 0);
+    text(HX, y - 27, `${DOW_L[d.getDay()]}, ${dateBR(l.date)}   •   ${fmtHMS(l.end - l.start)}   •   ${fmtKg(l.volume || 0)} kg   •   ${nS} séries`, 8.5, false, MUTED);
+    let yy = y - 44;
+    rows.forEach(r => {
+      r.ls.forEach((t, i) => {
+        if (yy < M + 40) { newPage(); yy = y - 4; }
+        if (i === 0) text(HX, yy, r.name, 9, true);
+        text(SETX, yy, t, 9, false, INK); yy -= 13;
+      });
+    });
+    y = Math.min(y - 50, yy + 4) - 10; hline(M, W - M, y); y -= 16;
   });
-  const sl = [...S.sportLogs].sort((a, b) => b.date.localeCompare(a.date));
-  if (sl.length) { section('Esportes praticados');
-    sl.forEach(l => { need(18); text(M, y, dateBR(l.date), 10, false, MUTED); text(M + 160, y, l.name || S.sports.find(s => s.id === l.sportId)?.name || 'Esporte', 10.5, true); y -= 17; }); }
 
-  // rodapé com numeração
-  pages.forEach((p, i) => { c = p; text(M, 26, 'Athon · diário de treino', 8, false, MUTED); text(W - M, 26, `Página ${i + 1} de ${pages.length}`, 8, false, MUTED, 'r'); });
+  const sl = [...S.sportLogs].sort((a, b) => b.date.localeCompare(a.date));
+  if (sl.length) {
+    section('Esportes praticados', `${sl.length} ${sl.length === 1 ? 'sessão' : 'sessões'}`);
+    sl.forEach((l, i) => {
+      need(20);
+      if (i % 2 === 0) rect(M, y - 20, CW, 20, ZEBRA);
+      const d = parseYmd(l.date);
+      text(M + 12, y - 13.5, `${DOW[d.getDay()]}, ${dateBR(l.date)}`, 9.5, false, MUTED);
+      text(M + 150, y - 13.5, l.name || S.sports.find(s => s.id === l.sportId)?.name || 'Esporte', 10, true, SPORT);
+      y -= 20;
+    });
+  }
+
+  // rodapé com logo e numeração
+  pages.forEach((p, i) => { c = p; hline(M, W - M, 40); logo(M, 31, 12, NAVY); text(M + 16, 22, 'Athon · diário de treino', 8, false, MUTED); text(W - M, 22, `Página ${i + 1} de ${pages.length}`, 8, false, MUTED, 'r'); });
 
   // montagem do arquivo
   const objs = ['<< /Type /Catalog /Pages 2 0 R >>', '', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
@@ -1144,7 +1534,7 @@ function buildPdf() {
   pages.forEach(p => { const s = p.join('\n'); objs.push(`<< /Length ${s.length} >>\nstream\n${s}\nendstream`);
     objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${objs.length} 0 R >>`); kids.push(objs.length); });
   objs[1] = `<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
-  objs.push(`<< /Title (${enc('Athon — Relatório de treinos')}) /Creator (Athon) >>`);
+  objs.push(`<< /Title (${enc('Athon — Relatório de treinos')}) /Author (Athon) /Creator (Athon) >>`);
   let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'; const offs = [];
   objs.forEach((o, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
   const xref = out.length;
@@ -1168,6 +1558,9 @@ document.addEventListener('click', e => {
     case 'edit-sport': editSport(id); break;
     case 'toggle-sport': toggleSport(id, b.dataset.date); break;
     case 'progress': showProgress(id); break;
+    case 'water': haptic(8); openWater(); break;
+    case 'drink': addWater(+b.dataset.ml); break;
+    case 'drink-undo': undoWater(); break;
     case 'day': haptic(8); showDay(b.dataset.day); break;
     case 'cal-prev': calMonth.setMonth(calMonth.getMonth() - 1); haptic(8); render(); break;
     case 'cal-next': calMonth.setMonth(calMonth.getMonth() + 1); haptic(8); render(); break;
@@ -1189,12 +1582,17 @@ addEventListener('online', net); addEventListener('offline', net); net();
 
 /* ============ Início ============ */
 const h0 = location.hash.slice(1); if (TABS.includes(h0)) tab = h0;
+if (h0 === 'beber') setTimeout(() => addWater(S.water.cup), 400);
 addEventListener('hashchange', () => { const t = location.hash.slice(1); if (TABS.includes(t) && t !== tab) go(t); });
 go(tab);
 if (S.active) setTimeout(openSession, 200); else updateMini();
 // atualiza "Hoje" se o dia virar com o app aberto
 let lastDay = todayStr();
-setInterval(() => { if (todayStr() !== lastDay) { lastDay = todayStr(); if (!sheetStack.length) render(); } }, 60000);
+setInterval(() => {
+  if (todayStr() !== lastDay) { lastDay = todayStr(); if (!sheetStack.length) render(); }
+  const g = $('#greet'); if (g && g.textContent !== greeting()) g.textContent = greeting();
+}, 20000);
+document.addEventListener('visibilitychange', () => { const g = $('#greet'); if (!document.hidden && g) g.textContent = greeting(); });
 
 /* ============ Service worker + aviso de atualização ============ */
 let swReg = null, waitingSW = null, reloading = false;
@@ -1210,7 +1608,7 @@ async function checkUpdate() {
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   try {
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) return; reloading = true; location.reload(); });
-    navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'focus-rest' && rest) loopRest(); });
+    navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'focus-rest' && rest) loopRest(); if (e.data && e.data.type === 'water-add') addWater(S.water.cup); });
     addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(reg => {
       swReg = reg;
       if (reg.waiting && navigator.serviceWorker.controller) showUpdate(reg.waiting);
