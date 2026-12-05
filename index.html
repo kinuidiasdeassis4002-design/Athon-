@@ -335,6 +335,26 @@ label.f{display:block;font-size:12px;font-weight:650;color:var(--muted);text-tra
 .bmi-lbl{position:relative;height:16px;margin-top:6px;font-size:11px;color:var(--muted);font-weight:600}
 .bmi-lbl span{position:absolute;transform:translateX(-50%)}
 .avatar{width:48px;height:48px;border-radius:15px;background:var(--navy);color:var(--surface);display:grid;place-items:center;font-weight:750;font-size:20px;flex:none}
+
+/* informações do aplicativo */
+.ab-hero{background:var(--navy);color:var(--surface);border-radius:22px;padding:26px 20px 22px;text-align:center;position:relative;overflow:hidden}
+.ab-hero svg{width:64px;height:64px;margin:0 auto 10px}
+.ab-hero h4{margin:0;font-size:28px;font-weight:800;letter-spacing:.24em;padding-left:.24em}
+.ab-hero p{margin:6px 0 0;font-size:11.5px;font-weight:700;letter-spacing:.16em;opacity:.75}
+.ab h5{font-size:19px;margin:26px 0 8px;letter-spacing:-.01em}
+.ab p.t{margin:0;font-size:15px;line-height:1.6;color:color-mix(in srgb,var(--text) 82%,transparent);-webkit-user-select:text;user-select:text}
+.ab-name{display:flex;gap:10px;margin:14px 0 12px}
+.ab-name div{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.ab-name b{display:block;font-size:24px;font-weight:800;letter-spacing:.08em;color:var(--navy)}
+.ab-name span{font-size:12.5px;color:var(--muted)}
+.ab-vals{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ab-vals div{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px}
+.ab-vals b{display:block;font-size:11.5px;letter-spacing:.12em;color:var(--navy);margin-bottom:4px}
+.ab-vals span{font-size:13.5px;line-height:1.45;color:var(--muted)}
+.ab-quote{margin:24px 0 18px;padding:18px 18px 18px 20px;border-radius:16px;background:var(--tint);position:relative;font-size:17px;font-weight:700;line-height:1.4;letter-spacing:-.01em}
+.ab-quote::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--navy)}
+.ab-tag{text-align:center;color:var(--navy);font-weight:750;margin:18px 0 4px}
+.ab-credit{text-align:center;font-size:12px;color:var(--muted);letter-spacing:.04em;margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -1100,7 +1120,7 @@ function openTimer() {
 
 /* ============ Ajustes ============ */
 let deferredInstall, eggN = 0, eggT = 0;
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.0';
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
 function openSettings() {
   const st = S.settings;
@@ -1130,13 +1150,16 @@ function openSettings() {
       <label class="f">Atualizações</label>
       <button class="btn ghost block press" data-check-upd>Verificar atualizações</button>
       <button class="btn danger block press" style="margin-top:22px" data-wipe>Apagar todos os dados</button>
-      <div style="text-align:center;margin-top:28px;color:var(--muted)"><svg width="40" height="40" style="margin:0 auto;color:var(--navy)" data-egg><use href="#logo" style="--logo-gap:var(--surface)"/></svg><div style="font-weight:800;letter-spacing:.18em;margin-top:6px;color:var(--navy)">ATHON</div><div class="meta" data-egg>v${APP_VERSION} · ${S.logs.length} treinos · ${S.sportLogs.length} esportes registrados</div><div id="credit">Criado por Kinui D. Assis</div></div>`,
+      <label class="f">Sobre</label>
+      <button class="card row press" data-about style="width:100%;text-align:left"><span style="color:var(--navy)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg></span><div class="grow"><div style="font-weight:650">Informações do aplicativo</div><div class="meta">Por que ATHON, valores e versão</div></div><span style="color:var(--muted)">${ICON.chev}</span></button>
+      <div style="text-align:center;margin-top:28px;color:var(--muted)"><svg width="40" height="40" style="margin:0 auto;color:var(--navy)" data-egg><use href="#logo" style="--logo-gap:var(--surface)"/></svg><div style="font-weight:800;letter-spacing:.18em;margin-top:6px;color:var(--navy)">ATHON</div><div class="meta" data-egg>v${APP_VERSION} · ${S.logs.length} treinos · ${S.sportLogs.length} esportes registrados</div><div id="credit">Criado por Kinui D. de Assis</div></div>`,
     onMount(el, close) {
       el.addEventListener('click', async e => {
         const t = e.target;
         const th = t.closest('[data-theme-set]'); if (th) { st.theme = th.dataset.themeSet; save(); applyTheme(); haptic(10); $$('[data-theme-set]', el).forEach(b => b.classList.toggle('on', b === th)); }
         if (t.closest('[data-pdf]')) { haptic(10); try { await downloadFile(`athon-treinos-${todayStr()}.pdf`, buildPdf(), 'application/pdf'); } catch (err) { toast('Erro ao gerar o PDF'); } }
         if (t.closest('[data-check-upd]')) checkUpdate();
+        if (t.closest('[data-about]')) { haptic(8); closeTopSheet(); setTimeout(openAbout, 340); }
         if (t.closest('[data-profile]')) { closeTopSheet(); setTimeout(openProfile, 340); }
         if (t.closest('[data-profile-new]')) { closeTopSheet(); setTimeout(() => startOnboarding(), 340); }
         if (t.closest('[data-open-water]')) { closeTopSheet(); setTimeout(openWater, 340); }
@@ -1467,6 +1490,41 @@ function openProfile() {
         haptic([10, 40, 10]); toast('Perfil salvo'); closeTopSheet(); render();
       };
     }
+  });
+}
+
+
+/* ============ Informações do aplicativo ============ */
+function openAbout() {
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  sheet({
+    title: 'Informações do aplicativo',
+    body: `<div class="ab">
+      <div class="ab-hero"><svg viewBox="0 0 100 100"><use href="#logo"/></svg><h4>ATHON</h4><p>EVOLUÇÃO EM MOVIMENTO</p></div>
+      <h5>Por que ATHON?</h5>
+      <p class="t">O nome ATHON foi escolhido para representar uma ideia que vai além do exercício físico: a busca constante por evolução. Queremos que cada treino seja parte de uma jornada de desenvolvimento, construída com dedicação, consistência e propósito.</p>
+      <h5>Um nome com propósito</h5>
+      <div class="ab-name"><div><b>ATH</b><span>athletic: esporte, movimento e desempenho</span></div><div><b>ON</b><span>ligado, ativo e em ação</span></div></div>
+      <p class="t">A construção do nome carrega duas associações pensadas para a identidade da marca. “ATH” faz referência visual e sonora ao universo athletic, ligado ao esporte, ao movimento e ao desempenho. Já “ON” remete à ideia de estar ligado, ativo e em ação. Juntas, essas referências expressam uma marca que incentiva as pessoas a manterem-se em movimento.</p>
+      <h5>O que a ATHON representa</h5>
+      <div class="ab-vals">
+        <div><b>DISCIPLINA</b><span>A constância que transforma intenção em hábito.</span></div>
+        <div><b>EVOLUÇÃO</b><span>O progresso construído treino após treino.</span></div>
+        <div><b>SUPERAÇÃO</b><span>A coragem de enfrentar desafios e avançar.</span></div>
+        <div><b>TECNOLOGIA</b><span>Ferramentas para tornar a jornada mais inteligente.</span></div>
+      </div>
+      <div class="ab-quote">“Você não precisa começar no seu melhor. Precisa apenas continuar evoluindo.”</div>
+      <p class="t">A ATHON existe para acompanhar essa jornada — com foco, orientação e ferramentas que ajudam você a transformar objetivos em progresso real. Porque evolução não acontece de uma só vez: ela é construída, um passo e um treino de cada vez.</p>
+      <div class="ab-tag">ATHON. Evolução em movimento.</div>
+      <label class="f">Sobre esta versão</label>
+      <div class="card" style="padding:0 16px">
+        <div class="list-row"><div class="grow">Versão</div><b>${APP_VERSION}</b></div>
+        <div class="list-row"><div class="grow">Funciona offline</div><span class="meta" style="margin:0">Sim</span></div>
+        <div class="list-row"><div class="grow">Seus dados</div><span class="meta" style="margin:0;text-align:right">Só neste aparelho</span></div>
+        <div class="list-row"><div class="grow">Modo</div><span class="meta" style="margin:0">${standalone ? 'App instalado' : 'Navegador'}</span></div>
+      </div>
+      <div class="ab-credit">Criado por Kinui D. de Assis</div>
+    </div>`
   });
 }
 
