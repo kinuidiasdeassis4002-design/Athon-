@@ -285,9 +285,60 @@ label.f{display:block;font-size:12px;font-weight:650;color:var(--muted);text-tra
   display:flex;align-items:center;gap:12px;transition:transform .4s cubic-bezier(.2,.9,.25,1)}
 #wbanner.on{transform:translate(-50%,0)}
 #wbanner .ic{width:36px;height:36px;border-radius:11px;background:color-mix(in srgb,var(--water) 14%,transparent);color:var(--water);display:grid;place-items:center;flex:none}
+
+/* tela de abertura */
+#splash{position:fixed;inset:0;z-index:100;background:#13285B;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .45s ease,visibility .45s}
+#splash.out{opacity:0;visibility:hidden;pointer-events:none}
+#splash .sp-logo{width:118px;height:118px;color:#fff;animation:spIn .9s cubic-bezier(.2,.9,.25,1) both}
+#splash .sp-name{font-weight:800;letter-spacing:.34em;padding-left:.34em;font-size:24px;animation:spUp .7s .22s ease both}
+#splash .sp-tag{font-size:14px;opacity:.7;min-height:18px;animation:spUp .7s .38s ease both}
+#splash .sp-bar{width:120px;height:3px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:22px;animation:spUp .5s .5s ease both}
+#splash .sp-bar i{display:block;height:100%;width:40%;background:#fff;border-radius:3px;animation:spLoad 1.05s ease-in-out infinite}
+@keyframes spIn{from{opacity:0;transform:scale(.55) rotate(-10deg)}to{opacity:1;transform:none}}
+@keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes spLoad{from{transform:translateX(-110%)}to{transform:translateX(310%)}}
+
+/* cadastro */
+#onb{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;transition:opacity .4s,transform .4s}
+#onb.out{opacity:0;transform:scale(1.03);pointer-events:none}
+#onb .ob-top{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--safe-t) + 12px) 16px 6px;max-width:560px;width:100%;margin:0 auto}
+.ob-dots{display:flex;gap:6px}
+.ob-dots i{width:8px;height:8px;border-radius:9px;background:var(--line);transition:all .3s}
+.ob-dots i.on{width:24px;background:var(--navy)}.ob-dots i.done{background:color-mix(in srgb,var(--navy) 45%,transparent)}
+#onb .ob-body{flex:1;overflow:auto;padding:18px 24px;max-width:560px;width:100%;margin:0 auto;animation:obIn .38s cubic-bezier(.2,.9,.25,1) both}
+#onb .ob-body.back{animation-name:obBack}
+@keyframes obIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes obBack{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+#onb h1{font-size:30px;margin:10px 0 8px}
+#onb .ob-foot{padding:12px 24px calc(18px + var(--safe-b));max-width:560px;width:100%;margin:0 auto}
+.ob-hero{min-height:62vh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.ob-logo{width:96px;height:96px;color:var(--navy);margin-bottom:18px}
+.ob-big{height:60px;font-size:22px;font-weight:650;margin-top:22px;border-radius:16px}
+.ob-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
+.ob-pick button{height:150px;border-radius:22px;background:var(--surface);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:all .2s}
+.ob-pick b{font-size:34px;font-weight:750;letter-spacing:-.02em}
+.ob-pick span{font-size:14px;color:var(--muted)}
+.ob-pick button.on{border-color:var(--navy);background:var(--tint);color:var(--navy)}
+.ob-fields{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+.ob-f{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:0 18px;height:68px}
+.ob-f:focus-within{border-color:var(--navy)}
+.ob-f span{font-weight:650;width:64px;color:var(--muted)}
+.ob-f input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:24px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.ob-f em{font-style:normal;color:var(--muted);font-weight:600;width:40px}
+
+/* IMC */
+.bmi-n{font-size:40px;font-weight:780;letter-spacing:-.03em;line-height:1.05}
+.bmi-scale{position:relative;display:flex;gap:2px;height:10px;margin-top:16px}
+.bmi-scale i{display:block;height:100%}
+.bmi-scale i:first-child{border-radius:9px 0 0 9px}.bmi-scale i:nth-child(5){border-radius:0 9px 9px 0}
+.bmi-scale b{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:var(--text);border:4px solid var(--surface);transform:translate(-50%,-50%);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.bmi-lbl{position:relative;height:16px;margin-top:6px;font-size:11px;color:var(--muted);font-weight:600}
+.bmi-lbl span{position:absolute;transform:translateX(-50%)}
+.avatar{width:48px;height:48px;border-radius:15px;background:var(--navy);color:var(--surface);display:grid;place-items:center;font-weight:750;font-size:20px;flex:none}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><svg class="sp-logo" viewBox="0 0 100 100"><use href="#logo"/></svg><div class="sp-name">ATHON</div><div class="sp-tag" id="spTag"></div><div class="sp-bar"><i></i></div></div>
 <div id="app">
   <header class="top">
     <div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#logo"/></svg>ATHON</div>
@@ -355,6 +406,7 @@ const LS = { get: k => { try { return localStorage.getItem(k); } catch { return 
   set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
 const KEY = 'athon.v1';
 const defaults = () => ({ workouts: [], sports: [], logs: [], sportLogs: [], active: null,
+  profile: null,
   water: { enabled: true, goal: 3, interval: 60, quietStart: '22:00', quietEnd: '07:00', cup: 250, lastRemind: 0, logs: {} },
   settings: { rest: 90, sound: true, vibrate: true, autoUpdate: false, theme: 'auto' } });
 let S;
@@ -417,6 +469,7 @@ function applyTheme() {
 }
 mqDark.addEventListener?.('change', applyTheme);
 applyTheme();
+if ($('#splash')) $('meta[name=theme-color]').content = '#13285B';
 
 /* Salvar arquivos: app instalado (download/compartilhar) ou visualizador do Claude */
 let dlCap = null;
@@ -516,7 +569,7 @@ const ICON = {
 /* ---------- HOJE ---------- */
 function vHoje() {
   const now = new Date(), dow = now.getDay(), td = todayStr();
-  const greet = greeting();
+  const greet = greetText();
   const plannedW = workoutsOn(dow), plannedS = sportsOn(dow), doneToday = logsOn(td);
   // semana atual
   const start = new Date(now); start.setDate(now.getDate() - dow);
@@ -943,7 +996,7 @@ async function finishWorkout(skipAsk) {
   S.active = null; stopRest(); save(true); haptic([20, 60, 20, 60, 40]);
   history.back();
   const chHtml = changes.length ? `<label class="f">${auto ? 'Cargas atualizadas' : 'Cargas diferentes do treino salvo'}</label><div class="card" style="padding:2px 16px">${changes.map(c => `<div class="list-row" style="padding:11px 0"><div class="grow" style="font-weight:600;font-size:15px">${esc(c.t.name)}</div><div class="meta" style="margin:0">${fmtKg(c.from)} → <b style="color:${c.to > c.from ? 'var(--ok)' : 'var(--danger)'}">${fmtKg(c.to)} kg</b></div></div>`).join('')}</div>` : '';
-  setTimeout(() => sheet({ title: 'Treino concluído', body: `<div class="stats"><div class="stat"><b>${fmtHMS(dur)}</b><span>tempo total</span></div><div class="stat"><b>${done}</b><span>séries</span></div><div class="stat"><b>${fmtKg(volume)}</b><span>kg volume</span></div></div><p class="sub" style="margin-top:14px">Marcado no calendário.</p>${chHtml}`,
+  setTimeout(() => sheet({ title: `Treino concluído, ${gx('campeão', 'campeã')}!`, body: `<div class="stats"><div class="stat"><b>${fmtHMS(dur)}</b><span>tempo total</span></div><div class="stat"><b>${done}</b><span>séries</span></div><div class="stat"><b>${fmtKg(volume)}</b><span>kg volume</span></div></div><p class="sub" style="margin-top:14px">Marcado no calendário.</p>${chHtml}`,
     foot: changes.length && !auto ? `<button class="btn ghost press grow" data-close>Manter</button><button class="btn primary press grow" data-upd-loads>Atualizar treino</button>` : `<button class="btn primary block press" data-close>Fechar</button>`,
     onMount(el) { $('.sh-foot [data-close]', el).onclick = closeTopSheet;
       const u = $('[data-upd-loads]', el); if (u) u.onclick = () => { changes.forEach(c => c.t.weight = c.to); save(); haptic([10, 40, 10]); toast('Treino atualizado com as novas cargas'); closeTopSheet(); render(); }; } }), 380);
@@ -1047,14 +1100,15 @@ function openTimer() {
 
 /* ============ Ajustes ============ */
 let deferredInstall, eggN = 0, eggT = 0;
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.4.0';
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
 function openSettings() {
   const st = S.settings;
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   sheet({
     title: 'Ajustes',
-    body: `<label class="f">Tema</label>
+    body: `${S.profile?.name ? `<button class="card row press" data-profile style="width:100%;text-align:left;margin-top:4px"><div class="avatar">${esc(firstName()[0] || 'A').toUpperCase()}</div><div class="grow"><div class="title">${esc(S.profile.name)}</div><div class="meta">${gx('Ele', 'Ela')} · ${ageNow()} anos · ${fmtKg(S.profile.weight)} kg · ${S.profile.height} cm</div></div><span class="chip" style="background:color-mix(in srgb,${bmiCat(bmi())[2]} 15%,transparent);color:${bmiCat(bmi())[2]}">IMC ${fmt1(bmi())}</span></button>` : `<button class="btn ghost block press" data-profile-new style="margin-top:4px">Criar meu perfil</button>`}
+      <label class="f">Tema</label>
       <div class="seg" id="themeSeg">${[['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']].map(([k, l]) => `<button class="press ${st.theme === k ? 'on' : ''}" data-theme-set="${k}">${l}</button>`).join('')}</div>
       <label class="f">Descanso padrão (novos exercícios)</label>
       <div class="presets" style="margin-top:0">${[45, 60, 90, 120].map(s => `<button class="press" data-rest-def="${s}" style="${st.rest === s ? 'background:var(--navy);color:var(--surface)' : ''}">${fmtClock(s)}</button>`).join('')}</div>
@@ -1083,6 +1137,8 @@ function openSettings() {
         const th = t.closest('[data-theme-set]'); if (th) { st.theme = th.dataset.themeSet; save(); applyTheme(); haptic(10); $$('[data-theme-set]', el).forEach(b => b.classList.toggle('on', b === th)); }
         if (t.closest('[data-pdf]')) { haptic(10); try { await downloadFile(`athon-treinos-${todayStr()}.pdf`, buildPdf(), 'application/pdf'); } catch (err) { toast('Erro ao gerar o PDF'); } }
         if (t.closest('[data-check-upd]')) checkUpdate();
+        if (t.closest('[data-profile]')) { closeTopSheet(); setTimeout(openProfile, 340); }
+        if (t.closest('[data-profile-new]')) { closeTopSheet(); setTimeout(() => startOnboarding(), 340); }
         if (t.closest('[data-open-water]')) { closeTopSheet(); setTimeout(openWater, 340); }
         if (t.closest('[data-egg]')) { eggN = Date.now() - eggT < 900 ? eggN + 1 : 1; eggT = Date.now(); if (eggN >= 5) { $('#credit', el).classList.add('on'); haptic([10, 30, 10, 30, 60]); eggN = 0; } }
         const sw = t.closest('[data-sw]'); if (sw) { st[sw.dataset.sw] = !st[sw.dataset.sw]; sw.classList.toggle('on'); haptic(10); save(); }
@@ -1101,7 +1157,7 @@ function openSettings() {
           await downloadFile(`athon-backup-${todayStr()}.json`, json, 'application/json');
         }
         if (t.closest('[data-import]')) $('#impFile', el).click();
-        if (t.closest('[data-wipe]')) { if (await ask('Apagar TODOS os treinos, esportes e histórico? Isso não pode ser desfeito.', 'Apagar tudo', true) && await ask('Tem certeza absoluta?', 'Sim, apagar', true)) { S = defaults(); save(true); stopRest(); applyTheme(); updateMini(); closeTopSheet(); render(); toast('Dados apagados'); } }
+        if (t.closest('[data-wipe]')) { if (await ask('Apagar TODOS os treinos, esportes e histórico? Isso não pode ser desfeito.', 'Apagar tudo', true) && await ask('Tem certeza absoluta?', 'Sim, apagar', true)) { S = defaults(); save(true); stopRest(); applyTheme(); updateMini(); closeTopSheet(); render(); toast('Dados apagados'); setTimeout(() => startOnboarding(), 500); } }
       });
       $('#impFile', el).onchange = async e => {
         const f = e.target.files[0]; if (!f) return;
@@ -1227,7 +1283,7 @@ function openWater() {
           <div class="card"><div class="wbars">${days.map(x => `<div><span style="font-variant-numeric:tabular-nums">${x.v ? fmtL(x.v) : ''}</span><i class="${x.v >= g ? 'ok' : ''}" style="height:${Math.max(4, x.v / mx * 80)}px"></i>${DOW[x.d.getDay()][0]}</div>`).join('')}</div></div>
           <label class="f">Meta diária</label>
           <div class="stepper"><button class="press" data-goal="-0.25" aria-label="Diminuir">−</button><input class="input" id="wGoal" inputmode="decimal" value="${fmtL(g)}"><button class="press" data-goal="0.25" aria-label="Aumentar">+</button></div>
-          <div class="meta" style="margin-top:6px">Em litros. Ex.: 3 = três litros por dia.</div>
+          ${S.profile?.weight ? `<div class="row" style="margin-top:8px"><div class="meta grow" style="margin:0">Referência comum: 35 ml por kg → <b>${fmtL(S.profile.weight * 35)} L</b> para ${fmtKg(S.profile.weight)} kg</div><button class="btn sm ghost press" data-goal-sug>Usar</button></div>` : '<div class="meta" style="margin-top:6px">Em litros. Ex.: 3 = três litros por dia.</div>'}
           <label class="f">Lembrar a cada</label>
           <div class="presets" style="margin-top:0">${[30, 45, 60, 90].map(v => `<button class="press" data-int="${v}" style="${W.interval === v ? 'background:var(--water);color:#fff' : ''}">${v} min</button>`).join('')}</div>
           <div class="row" style="margin-top:8px"><span class="sub grow">Ou personalizado (minutos)</span><input class="input" id="wInt" inputmode="numeric" style="width:110px;text-align:center" value="${W.interval}"></div>
@@ -1251,6 +1307,7 @@ function openWater() {
         const d = t.closest('[data-wdel]'); if (d) { waterLogsOn(todayStr()).splice(+d.dataset.wdel, 1); save(); haptic(10); refreshWater(); return; }
         const gl = t.closest('[data-goal]'); if (gl) { W.goal = Math.min(10, Math.max(0.5, Math.round((W.goal + +gl.dataset.goal) * 100) / 100)); haptic(8); save(); refreshWater(); return; }
         const it = t.closest('[data-int]'); if (it) { W.interval = +it.dataset.int; W.lastRemind = 0; haptic(8); save(); refreshWater(); return; }
+        if (t.closest('[data-goal-sug]')) { W.goal = Math.min(10, Math.max(0.5, Math.round(S.profile.weight * 35 / 250) * 0.25)); haptic(8); save(); refreshWater(); toast(`Meta de água: ${fmtL(goalMl())} L`); return; }
         const cp = t.closest('[data-cup]'); if (cp) { W.cup = +cp.dataset.cup; haptic(8); save(); refreshWater(); return; }
         if (t.closest('[data-wsw]')) { W.enabled = !W.enabled; haptic(10); save(); refreshWater(); toast(W.enabled ? 'Lembretes de água ligados' : 'Lembretes de água desligados'); return; }
         if (t.closest('[data-wnotif]')) { const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Avisos ativados' : 'Permissão negada'); draw(); }
@@ -1280,6 +1337,137 @@ function nextSportLabel(s) {
     return `Próximo: ${when}${t ? ' às ' + t : ''}`;
   }
   return '';
+}
+
+/* ============ Perfil, IMC e cadastro do primeiro acesso ============ */
+const firstName = () => (S.profile?.name || '').trim().split(/\s+/)[0] || '';
+const isEla = () => S.profile?.pronoun === 'ela';
+const gx = (m, f) => isEla() ? f : m;
+function greetText() { const n = firstName(); return n ? `${greeting().slice(0, -1)}, ${n}!` : greeting(); }
+function ageNow(p = S.profile) { if (!p?.age) return 0; return p.age + Math.floor((Date.now() - (p.ageAt || Date.now())) / (365.25 * 864e5)); }
+const bmiOf = (w, h) => w > 0 && h > 0 ? w / ((h / 100) ** 2) : 0;
+const bmi = (p = S.profile) => bmiOf(p?.weight, p?.height);
+const fmt1 = n => (Math.round(n * 10) / 10).toFixed(1).replace('.', ',');
+const BMI_CATS = [[18.5, 'Abaixo do peso', '#3D8FD6'], [25, 'Peso normal', '#1E9E6A'], [30, 'Sobrepeso', '#D99A1E'], [35, 'Obesidade grau I', '#E07A2E'], [40, 'Obesidade grau II', '#D64545'], [Infinity, 'Obesidade grau III', '#A82B2B']];
+const bmiCat = b => BMI_CATS.find(c => b < c[0]);
+const healthyRange = h => [18.5 * (h / 100) ** 2, 24.9 * (h / 100) ** 2];
+function bmiBlock(w, h, age) {
+  const b = bmiOf(w, h); if (!b) return '';
+  const [, cat, colr] = bmiCat(b), pos = Math.min(100, Math.max(0, (b - 15) / 25 * 100)), [lo, hi] = healthyRange(h);
+  const segs = [[15, 18.5, '#3D8FD6'], [18.5, 25, '#1E9E6A'], [25, 30, '#D99A1E'], [30, 35, '#E07A2E'], [35, 40, '#D64545']];
+  return `<div class="bmi">
+    <div class="row" style="align-items:flex-end"><div class="grow"><div class="meta" style="margin:0">IMC</div><div class="bmi-n">${fmt1(b)}</div></div>
+      <span class="chip" style="background:color-mix(in srgb,${colr} 15%,transparent);color:${colr};font-size:13px;padding:6px 11px">${cat}</span></div>
+    <div class="bmi-scale">${segs.map(([a, z, k]) => `<i style="flex:${z - a};background:${k}"></i>`).join('')}<b style="left:${pos}%"></b></div>
+    <div class="bmi-lbl"><span style="left:${(3.5 / 25) * 100}%">18,5</span><span style="left:40%">25</span><span style="left:60%">30</span><span style="left:80%">35</span></div>
+    <div class="meta" style="margin-top:14px">Peso saudável para ${(h / 100).toFixed(2).replace('.', ',')} m: <b style="color:var(--text)">${fmtKg(lo)} a ${fmtKg(hi)} kg</b></div>
+    ${age && age < 20 ? '<div class="meta" style="margin-top:6px">Abaixo de 20 anos o IMC é avaliado por curvas de idade e sexo; esta classificação de adulto serve só como referência.</div>' : ''}
+    <div class="meta" style="margin-top:6px">O IMC é uma conta simples (peso ÷ altura²) e não separa músculo de gordura: quem treina com carga pode aparecer acima do “normal” estando saudável.</div></div>`;
+}
+const parseHeight = v => { const n = num(v); return n > 0 && n < 3 ? Math.round(n * 100) : Math.round(n); };
+function saveProfile(p) {
+  const old = S.profile;
+  p.weights = old?.weights ? [...old.weights] : [];
+  const last = p.weights[p.weights.length - 1];
+  if (!last || last.kg !== p.weight) { if (last && last.date === todayStr()) last.kg = p.weight; else p.weights.push({ date: todayStr(), kg: p.weight }); }
+  if (!old || old.age !== p.age) p.ageAt = Date.now(); else p.ageAt = old.ageAt;
+  p.createdAt = old?.createdAt || Date.now();
+  S.profile = p; save(true);
+}
+
+/* ---------- Tela de abertura ---------- */
+function hideSplash() {
+  const sp = $('#splash'); if (!sp || sp.classList.contains('out')) return;
+  sp.classList.add('out'); applyTheme(); setTimeout(() => sp.remove(), 500);
+}
+
+/* ---------- Cadastro do primeiro acesso ---------- */
+function startOnboarding(onDone) {
+  const d = { name: S.profile?.name || '', pronoun: S.profile?.pronoun || '', weight: S.profile?.weight || '', height: S.profile?.height || '', age: S.profile?.age || '' };
+  let step = 0;
+  const el = document.createElement('section'); el.id = 'onb'; el.setAttribute('aria-label', 'Cadastro');
+  document.body.append(el); document.body.style.overflow = 'hidden';
+  const bem = () => d.pronoun === 'ela' ? 'Bem-vinda' : 'Bem-vindo';
+  const steps = [
+    () => ({ body: `<div class="ob-hero"><svg viewBox="0 0 100 100" class="ob-logo"><use href="#logo"/></svg><h1>Boas-vindas ao Athon</h1><p class="sub">Vamos montar seu perfil em menos de um minuto. Seus dados ficam só neste aparelho.</p></div>`, btn: 'Começar' }),
+    () => ({ body: `<h1>Como você se chama?</h1><p class="sub">Vamos usar seu nome nas saudações e no PDF.</p><input class="input ob-big" id="obName" autocomplete="given-name" autocapitalize="words" placeholder="Seu nome" maxlength="40" value="${esc(d.name)}">`, btn: 'Continuar' }),
+    () => ({ body: `<h1>Como prefere ser tratado, ${esc(d.name.split(/\s+/)[0])}?</h1><p class="sub">Isso ajusta as mensagens do app para você.</p>
+      <div class="ob-pick"><button class="press ${d.pronoun === 'ele' ? 'on' : ''}" data-pr="ele"><b>Ele</b><span>masculino</span></button><button class="press ${d.pronoun === 'ela' ? 'on' : ''}" data-pr="ela"><b>Ela</b><span>feminino</span></button></div>`, btn: 'Continuar' }),
+    () => ({ body: `<h1>Seus dados</h1><p class="sub">Usados para calcular o IMC. Você pode mudar depois em Ajustes.</p>
+      <div class="ob-fields">
+        <label class="ob-f"><span>Peso</span><input id="obW" inputmode="decimal" placeholder="Ex.: 78,5" value="${d.weight ? fmtKg(d.weight) : ''}"><em>kg</em></label>
+        <label class="ob-f"><span>Altura</span><input id="obH" inputmode="decimal" placeholder="Ex.: 178" value="${d.height || ''}"><em>cm</em></label>
+        <label class="ob-f"><span>Idade</span><input id="obA" inputmode="numeric" placeholder="Ex.: 22" value="${d.age || ''}"><em>anos</em></label>
+      </div>`, btn: 'Calcular IMC' }),
+    () => ({ body: `<h1>${bem()}, ${esc(d.name.split(/\s+/)[0])}!</h1><p class="sub">Seu ponto de partida:</p>
+      <div class="stats" style="margin:14px 0 12px"><div class="stat"><b>${fmtKg(d.weight)}</b><span>kg</span></div><div class="stat"><b>${d.height}</b><span>cm</span></div><div class="stat"><b>${d.age}</b><span>anos</span></div></div>
+      <div class="card">${bmiBlock(d.weight, d.height, d.age)}</div>`, btn: 'Bora treinar!' }),
+  ];
+  const draw = dir => {
+    const s = steps[step]();
+    el.innerHTML = `<div class="ob-top">${step ? `<button class="icon-btn press" data-ob="back" aria-label="Voltar">${ICON.left}</button>` : '<span style="width:40px"></span>'}
+      <div class="ob-dots">${steps.map((_, i) => `<i class="${i === step ? 'on' : i < step ? 'done' : ''}"></i>`).join('')}</div><span style="width:40px"></span></div>
+      <div class="ob-body ${dir < 0 ? 'back' : ''}">${s.body}</div>
+      <div class="ob-foot"><button class="btn primary block press" data-ob="next">${s.btn}</button></div>`;
+    const f = $('input', el); if (f && step !== 3) setTimeout(() => f.focus(), 350);
+  };
+  const next = () => {
+    if (step === 1) { const v = $('#obName', el).value.trim().replace(/\s+/g, ' '); if (v.length < 2) { toast('Digite seu nome'); return; } d.name = v; }
+    if (step === 2 && !d.pronoun) { toast('Escolha Ele ou Ela'); return; }
+    if (step === 3) {
+      const w = num($('#obW', el).value), h = parseHeight($('#obH', el).value), a = parseInt($('#obA', el).value);
+      if (!(w >= 25 && w <= 350)) { toast('Peso entre 25 e 350 kg'); return; }
+      if (!(h >= 100 && h <= 250)) { toast('Altura em cm, ex.: 178'); return; }
+      if (!(a >= 10 && a <= 110)) { toast('Idade entre 10 e 110 anos'); return; }
+      Object.assign(d, { weight: Math.round(w * 10) / 10, height: h, age: a });
+    }
+    if (step === steps.length - 1) {
+      saveProfile({ name: d.name, pronoun: d.pronoun, weight: d.weight, height: d.height, age: d.age });
+      haptic([20, 60, 20, 60, 40]);
+      el.classList.add('out'); document.body.style.overflow = '';
+      setTimeout(() => el.remove(), 450); render(); onDone && onDone(); return;
+    }
+    haptic(10); step++; draw(1);
+  };
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-ob],[data-pr]'); if (!b) return;
+    if (b.dataset.pr) { d.pronoun = b.dataset.pr; haptic(10); $$('[data-pr]', el).forEach(x => x.classList.toggle('on', x === b)); setTimeout(() => { if (step === 2) next(); }, 260); return; }
+    if (b.dataset.ob === 'back') { if (step === 3) { d.weight = num($('#obW', el).value) || d.weight; d.height = parseHeight($('#obH', el).value) || d.height; d.age = parseInt($('#obA', el).value) || d.age; } step--; haptic(8); draw(-1); }
+    else next();
+  });
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); const ins = $$('input', el), i = ins.indexOf(e.target); i < ins.length - 1 ? ins[i + 1].focus() : next(); } });
+  draw(1);
+}
+
+/* ---------- Editar perfil (Ajustes) ---------- */
+function openProfile() {
+  const p = { ...(S.profile || {}), age: ageNow() || S.profile?.age || '' };
+  sheet({
+    title: 'Meu perfil',
+    body: `<label class="f">Nome</label><input class="input" id="pName" value="${esc(p.name || '')}" maxlength="40">
+      <label class="f">Tratamento</label><div class="seg">${[['ele', 'Ele · masculino'], ['ela', 'Ela · feminino']].map(([k, l]) => `<button class="press ${p.pronoun === k ? 'on' : ''}" data-pp="${k}">${l}</button>`).join('')}</div>
+      <div class="qrow" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <div><label class="f">Peso (kg)</label><input class="input" id="pW" inputmode="decimal" value="${p.weight ? fmtKg(p.weight) : ''}"></div>
+        <div><label class="f">Altura (cm)</label><input class="input" id="pH" inputmode="decimal" value="${p.height || ''}"></div>
+        <div><label class="f">Idade</label><input class="input" id="pA" inputmode="numeric" value="${p.age || ''}"></div></div>
+      <div class="card" style="margin-top:16px" id="pBmi"></div>
+      ${(S.profile?.weights || []).length > 1 ? `<label class="f">Histórico de peso</label><div class="card" style="padding:0 16px">${[...S.profile.weights].reverse().slice(0, 8).map(x => `<div class="list-row" style="padding:11px 0"><div class="grow">${parseYmd(x.date).toLocaleDateString('pt-BR')}</div><b>${fmtKg(x.kg)} kg</b></div>`).join('')}</div>` : ''}`,
+    foot: `<button class="btn primary block press" id="pSave">Salvar</button>`,
+    onMount(el) {
+      const live = () => { const w = num($('#pW', el).value), h = parseHeight($('#pH', el).value), a = parseInt($('#pA', el).value); $('#pBmi', el).innerHTML = bmiOf(w, h) && h >= 100 ? bmiBlock(w, h, a) : '<div class="meta">Informe peso e altura para ver o IMC.</div>'; };
+      el.addEventListener('input', live); live();
+      $$('[data-pp]', el).forEach(b => b.onclick = () => { p.pronoun = b.dataset.pp; $$('[data-pp]', el).forEach(x => x.classList.toggle('on', x === b)); haptic(8); });
+      $('#pSave', el).onclick = () => {
+        const name = $('#pName', el).value.trim().replace(/\s+/g, ' '), w = num($('#pW', el).value), h = parseHeight($('#pH', el).value), a = parseInt($('#pA', el).value);
+        if (name.length < 2) return toast('Digite seu nome');
+        if (!(w >= 25 && w <= 350)) return toast('Peso entre 25 e 350 kg');
+        if (!(h >= 100 && h <= 250)) return toast('Altura em cm, ex.: 178');
+        if (!(a >= 10 && a <= 110)) return toast('Idade entre 10 e 110 anos');
+        saveProfile({ name, pronoun: p.pronoun || 'ele', weight: Math.round(w * 10) / 10, height: h, age: a });
+        haptic([10, 40, 10]); toast('Perfil salvo'); closeTopSheet(); render();
+      };
+    }
+  });
 }
 
 /* ============ PDF (gerado no próprio aparelho, funciona offline) ============ */
@@ -1335,7 +1523,7 @@ function buildPdf() {
 
   const newPage = () => {
     c = []; pages.push(c); y = H - M;
-    if (pages.length > 1) { logo(M, y + 4, 20, NAVY); text(M + 26, y - 10, 'ATHON', 10.5, true, NAVY); text(W - M, y - 10, 'Relatório de treinos', 9, false, MUTED, 'r'); hline(M, W - M, y - 20); y -= 44; }
+    if (pages.length > 1) { logo(M, y + 4, 20, NAVY); text(M + 26, y - 10, 'ATHON', 10.5, true, NAVY); text(W - M, y - 10, 'Relatório de treinos' + (S.profile?.name ? ' · ' + S.profile.name : ''), 9, false, MUTED, 'r'); hline(M, W - M, y - 20); y -= 44; }
   };
   const need = h => { if (y - h < M + 34) { newPage(); return true; } return false; };
   const section = (t, sub) => { need(90); y -= 4; text(M, y, t, 16, true, NAVY); if (sub) text(W - M, y, sub, 9, false, MUTED, 'r'); y -= 9; rect(M, y, 26, 2.6, NAVY); y -= 24; };
@@ -1349,7 +1537,7 @@ function buildPdf() {
   c.push(`q 0 ${f2(H - BH)} ${f2(W)} ${BH} re W n`); logo(W - 200, H + 24, 250, NAVY2); c.push('Q');
   logo(M, H - 36, 60, WHITE);
   text(M + 74, H - 68, 'ATHON', 30, true, WHITE);
-  text(M + 75, H - 88, 'Relatório de treinos', 12.5, false, SOFT);
+  text(M + 75, H - 88, fit('Relatório de treinos' + (S.profile?.name ? ' · ' + S.profile.name : ''), 12.5, W - M - 75 - 190), 12.5, false, SOFT);
   const now = new Date();
   text(M, H - 134, 'Gerado em ' + now.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }) + ' às ' + hhmm(now), 9.5, false, SOFT);
   const allDates = [...S.logs, ...S.sportLogs].map(l => l.date).sort();
@@ -1363,6 +1551,38 @@ function buildPdf() {
   const bw = (CW - 30) / 4;
   boxes.forEach(([v, l], i) => { const x = M + i * (bw + 10); rr(x, y - 64, bw, 64, 10, TINT); text(x + 13, y - 30, fit(v, 19, bw - 24, true), 19, true, NAVY); text(x + 13, y - 48, l, 8.5, false, MUTED); });
   y -= 92;
+
+  /* ---------- perfil do atleta ---------- */
+  const P = S.profile;
+  if (P?.name && P.weight && P.height) {
+    const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), light = k => k.map(v => 1 - (1 - v) * 0.12);
+    const b = bmi(P), [, cat, hex] = bmiCat(b), cc = hexRgb(hex), age = ageNow(P), [lo, hi] = healthyRange(P.height), alt = (P.height / 100).toFixed(2).replace('.', ',');
+    section('Perfil do atleta', `${P.name} · ${P.pronoun === 'ela' ? 'Ela (feminino)' : 'Ele (masculino)'}`);
+    need(200);
+    const pb = (CW - 30) / 4;
+    [[age + ' anos', 'idade'], [fmtKg(P.weight) + ' kg', 'peso atual'], [alt + ' m', 'altura'], ['IMC ' + fmt1(b), cat]].forEach(([v, l], i) => {
+      const x = M + i * (pb + 10), hl = i === 3;
+      rr(x, y - 60, pb, 60, 10, hl ? light(cc) : ZEBRA);
+      text(x + 13, y - 28, fit(v, 17, pb - 22, true), 17, true, hl ? cc : INK);
+      text(x + 13, y - 45, fit(l, 8.5, pb - 22, hl), 8.5, hl, hl ? cc : MUTED);
+    });
+    y -= 96;
+    const segs = [[15, 18.5, '#3D8FD6', 'Abaixo'], [18.5, 25, '#1E9E6A', 'Normal'], [25, 30, '#D99A1E', 'Sobrepeso'], [30, 35, '#E07A2E', 'Obesidade I'], [35, 40, '#D64545', 'Obesidade II+']];
+    const sx = v => M + (Math.min(40, Math.max(15, v)) - 15) / 25 * CW;
+    segs.forEach(([a, z, k, nm], i) => { rect(sx(a) + (i ? 1 : 0), y - 9, sx(z) - sx(a) - (i ? 1 : 0), 9, hexRgb(k)); text((sx(a) + sx(z)) / 2, y - 36, nm, 7.5, true, hexRgb(k), 'c'); });
+    [18.5, 25, 30, 35].forEach(v => text(sx(v), y - 22, String(v).replace('.', ','), 7.5, false, MUTED, 'c'));
+    const mx = Math.min(W - M - 6, Math.max(M + 6, sx(b)));
+    rr(mx - 7, y - 11.5, 14, 14, 7, WHITE); rr(mx - 4.5, y - 9, 9, 9, 4.5, INK);
+    const lab = 'Você: ' + fmt1(b), lw = tw(lab, 8.5, true);
+    text(Math.min(W - M - lw / 2, Math.max(M + lw / 2, mx)), y + 7, lab, 8.5, true, INK, 'c');
+    y -= 58;
+    text(M, y, `Peso saudável para ${alt} m (IMC 18,5 a 24,9): ${fmtKg(lo)} a ${fmtKg(hi)} kg`, 9.5, true, INK);
+    const ws = P.weights || [];
+    if (ws.length > 1) { y -= 15; const dd = P.weight - ws[0].kg; text(M, y, `Peso inicial ${fmtKg(ws[0].kg)} kg em ${dateBR(ws[0].date)}, atual ${fmtKg(P.weight)} kg (${dd > 0 ? '+' : ''}${fmtKg(dd)} kg)`, 9.5, false, INK); }
+    y -= 16;
+    wrap('IMC = peso ÷ (altura × altura). É uma referência geral: não diferencia massa muscular de gordura, então quem treina com carga pode ficar acima da faixa normal estando saudável.' + (age < 20 ? ' Abaixo de 20 anos, a avaliação correta usa curvas por idade e sexo.' : ''), 8.5, CW).forEach(t => { text(M, y, t, 8.5, false, MUTED); y -= 11.5; });
+    y -= 24;
+  }
 
   /* ---------- semana planejada ---------- */
   if (S.workouts.length || S.sports.length) {
@@ -1585,14 +1805,19 @@ const h0 = location.hash.slice(1); if (TABS.includes(h0)) tab = h0;
 if (h0 === 'beber') setTimeout(() => addWater(S.water.cup), 400);
 addEventListener('hashchange', () => { const t = location.hash.slice(1); if (TABS.includes(t) && t !== tab) go(t); });
 go(tab);
-if (S.active) setTimeout(openSession, 200); else updateMini();
+const afterBoot = () => { if (S.active) setTimeout(openSession, 200); else updateMini(); };
+let booted = false;
+const boot = () => { if (booted) return; booted = true; hideSplash(); if (!S.profile?.name) startOnboarding(afterBoot); else afterBoot(); };
+$('#spTag').textContent = firstName() ? greetText() : 'Seu diário de treino';
+$('#splash')?.addEventListener('click', boot);
+setTimeout(boot, Math.max(300, 1500 - performance.now()));
 // atualiza "Hoje" se o dia virar com o app aberto
 let lastDay = todayStr();
 setInterval(() => {
   if (todayStr() !== lastDay) { lastDay = todayStr(); if (!sheetStack.length) render(); }
-  const g = $('#greet'); if (g && g.textContent !== greeting()) g.textContent = greeting();
+  const g = $('#greet'); if (g && g.textContent !== greetText()) g.textContent = greetText();
 }, 20000);
-document.addEventListener('visibilitychange', () => { const g = $('#greet'); if (!document.hidden && g) g.textContent = greeting(); });
+document.addEventListener('visibilitychange', () => { const g = $('#greet'); if (!document.hidden && g) g.textContent = greetText(); });
 
 /* ============ Service worker + aviso de atualização ============ */
 let swReg = null, waitingSW = null, reloading = false;
