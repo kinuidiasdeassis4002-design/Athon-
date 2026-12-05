@@ -60,7 +60,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted
 nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--safe-b));z-index:20;
   width:calc(100% - 32px);max-width:420px;height:64px;border-radius:22px;background:var(--surface);
   box-shadow:0 10px 30px rgba(14,21,38,.14);display:flex;padding:6px;border:1px solid var(--line)}
-nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+nav.tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   font-size:10.5px;font-weight:600;color:var(--muted);border-radius:16px;transition:color .2s,background .2s}
 nav.tabs button.on{color:var(--navy);background:var(--tint)}
 nav.tabs svg{width:22px;height:22px}
@@ -355,6 +355,67 @@ label.f{display:block;font-size:12px;font-weight:650;color:var(--muted);text-tra
 .ab-quote::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--navy)}
 .ab-tag{text-align:center;color:var(--navy);font-weight:750;margin:18px 0 4px}
 .ab-credit{text-align:center;font-size:12px;color:var(--muted);letter-spacing:.04em;margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
+
+/* corrida */
+.dot.r{background:var(--ok)}
+.week .d.today .dot.r,.cal .c.done .dot.r{background:#7FE0B5}
+#runScr{position:fixed;inset:0;z-index:32;background:var(--bg);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.9,.25,1)}
+#runScr.on{transform:none}
+.rs-map{position:relative;flex:1 1 46%;min-height:220px;background:var(--tint)}
+.rs-map .lmap,.map-box .lmap{position:absolute;inset:0}
+.map-fb{position:absolute;inset:0;background-color:var(--tint);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px}
+.map-fb svg{width:100%;height:100%}
+.rs-top{position:absolute;left:0;right:0;top:0;z-index:500;display:flex;align-items:center;gap:8px;padding:calc(var(--safe-t) + 10px) 14px 10px;pointer-events:none}
+.rs-top>*{pointer-events:auto}
+.fab{width:44px;height:44px;border-radius:14px;background:var(--surface);color:var(--text);display:grid;place-items:center;box-shadow:0 4px 14px rgba(14,21,38,.18)}
+.gps-chip{margin-left:auto;height:34px;border-radius:12px;background:var(--surface);box-shadow:0 4px 14px rgba(14,21,38,.18);display:flex;align-items:center;gap:7px;padding:0 12px;font-size:12.5px;font-weight:700}
+.gps-chip i{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.gps-chip.good i{background:var(--ok)}.gps-chip.mid i{background:#D99A1E}.gps-chip.bad i{background:var(--danger)}
+.rs-recenter{position:absolute;right:14px;bottom:14px;z-index:500}
+.rs-panel{flex:none;background:var(--surface);border-radius:26px 26px 0 0;margin-top:-22px;position:relative;z-index:501;padding:18px 20px calc(16px + var(--safe-b));box-shadow:0 -8px 30px rgba(14,21,38,.08)}
+.rs-big{display:flex;align-items:baseline;justify-content:center;gap:8px}
+.rs-big b{font-size:64px;font-weight:780;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
+.rs-big span{font-size:18px;color:var(--muted);font-weight:650}
+.rs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 14px}
+.rs-grid div{background:var(--bg);border-radius:14px;padding:10px 8px;text-align:center}
+.rs-grid b{display:block;font-size:20px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.rs-grid span{font-size:11px;color:var(--muted);font-weight:600}
+.rs-status{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:12px;text-align:center}
+.rs-status i{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none;animation:blink 1.4s infinite}
+.rs-status.paused i{background:#D99A1E;animation:none}
+.rs-ctrl{display:flex;gap:10px}
+.rs-ctrl .btn{flex:1;height:58px;font-size:17px;border-radius:18px}
+.btn.go{background:var(--ok);color:#fff}
+.hold{position:relative;overflow:hidden}
+.hold::after{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.28)}
+.hold.ing::after{width:100%;transition:width 1.1s linear}
+#countdown{position:fixed;inset:0;z-index:120;display:grid;place-items:center;background:rgba(19,40,91,.92);color:#fff;font-size:120px;font-weight:800;font-variant-numeric:tabular-nums}
+#countdown b{animation:cd .9s ease both}
+@keyframes cd{from{transform:scale(1.6);opacity:0}30%{opacity:1}to{transform:scale(.9);opacity:.2}}
+#runMini{position:fixed;left:50%;bottom:calc(86px + var(--safe-b));transform:translateX(-50%);z-index:19;width:calc(100% - 48px);max-width:400px;height:48px;border-radius:16px;background:var(--ok);color:#fff;display:none;align-items:center;gap:10px;padding:0 14px;font-weight:650;font-size:14px;box-shadow:0 10px 26px rgba(30,158,106,.35)}
+#runMini.on{display:flex}
+#runMini .pulse{width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1.4s infinite}
+#runMini b{margin-left:auto;font-variant-numeric:tabular-nums}
+#mini.on~#runMini.on{bottom:calc(142px + var(--safe-b))}
+.run-hero{background:linear-gradient(160deg,#1E9E6A,#147a51);color:#fff;border-radius:24px;padding:20px;position:relative;overflow:hidden}
+.run-hero .k{font-size:12px;text-transform:uppercase;letter-spacing:.12em;opacity:.8;font-weight:650}
+.run-hero .n{font-size:24px;font-weight:750;margin:6px 0 2px;letter-spacing:-.02em}
+.run-hero .m{opacity:.85;font-size:14px}
+.run-hero .btn{background:#fff;color:#147a51;margin-top:16px}
+.run-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.run-item .sk{width:58px;height:58px;border-radius:14px;background:var(--bg);flex:none;padding:6px;color:var(--ok)}
+.run-item .sk svg{width:100%;height:100%}
+.map-box{position:relative;height:260px;border-radius:18px;overflow:hidden;background:var(--tint);margin-bottom:12px}
+.splits .list-row{padding:9px 0}
+.splits i{display:block;height:8px;border-radius:8px;background:color-mix(in srgb,var(--ok) 70%,transparent)}
+.mode-note{font-size:12.5px;line-height:1.45;color:var(--muted);text-align:center;margin-top:10px}
+.mode-note b{color:var(--text)}
+.leaflet-container{font:inherit;background:var(--tint)}
+.leaflet-control-attribution{font-size:9px!important;background:color-mix(in srgb,var(--surface) 80%,transparent)!important;color:var(--muted)!important}
+.leaflet-control-attribution a{color:var(--muted)!important}
+.me-dot{width:18px;height:18px;border-radius:50%;background:#2B86CF;border:3px solid #fff;box-shadow:0 0 0 6px rgba(43,134,207,.25),0 2px 6px rgba(0,0,0,.3)}
+.pin{width:16px;height:16px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.pin.a{background:var(--ok)}.pin.b{background:var(--danger)}
 </style>
 </head>
 <body>
@@ -374,6 +435,7 @@ label.f{display:block;font-size:12px;font-weight:650;color:var(--muted);text-tra
   <button data-tab="hoje" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hoje</button>
   <button data-tab="treinos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg>Treinos</button>
   <button data-tab="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendário</button>
+  <button data-tab="corrida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14.5" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v5M6.5 11.5l2.5-3 4 1 2.5 3.5 3 1M11 15l-1-5.5"/></svg>Corrida</button>
   <button data-tab="esportes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M3.5 9h17M3.5 15h17"/></svg>Esportes</button>
 </nav>
 
@@ -387,6 +449,7 @@ label.f{display:block;font-size:12px;font-weight:650;color:var(--muted);text-tra
   <button class="rb press" data-rest="skip" aria-label="Pular"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 5l8 7-8 7M18 5v14"/></svg></button>
 </div>
 
+<div id="runMini" role="button" aria-label="Abrir corrida em andamento"><span class="pulse"></span><span id="runMiniN">Corrida</span><b id="runMiniT">0,00 km</b><span style="opacity:.8">›</span></div>
 <div id="mini" role="button" aria-label="Abrir treino em andamento"><span class="pulse"></span><span id="miniN">Treino</span><b id="miniT">0:00</b><span style="opacity:.7">›</span></div>
 
 <div id="upd" role="status"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></div>
@@ -426,13 +489,14 @@ const LS = { get: k => { try { return localStorage.getItem(k); } catch { return 
   set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
 const KEY = 'athon.v1';
 const defaults = () => ({ workouts: [], sports: [], logs: [], sportLogs: [], active: null,
-  profile: null,
+  profile: null, runs: [],
   water: { enabled: true, goal: 3, interval: 60, quietStart: '22:00', quietEnd: '07:00', cup: 250, lastRemind: 0, logs: {} },
   settings: { rest: 90, sound: true, vibrate: true, autoUpdate: false, theme: 'auto' } });
 let S;
 try { S = Object.assign(defaults(), JSON.parse(LS.get(KEY) || '{}')); } catch { S = defaults(); }
 S.settings = Object.assign(defaults().settings, S.settings);
 S.water = Object.assign(defaults().water, S.water); S.water.logs = S.water.logs || {};
+S.runs = Array.isArray(S.runs) ? S.runs : [];
 let saveT;
 function save(now) {
   clearTimeout(saveT);
@@ -496,6 +560,11 @@ let dlCap = null;
 try { window.claude?.use?.('downloads').then(d => { dlCap = d; }).catch(() => {}); } catch {}
 async function downloadFile(name, data, mime) {
   const blob = data instanceof Blob ? data : new Blob([data], { type: mime });
+  if (window.AthonNative?.isNative) { // app do iPhone: abre a folha de compartilhar (Salvar em Arquivos, WhatsApp…)
+    const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+    try { await AthonNative.call('file.share', { name, base64: b64, mime }); } catch { toast('Não foi possível compartilhar o arquivo'); }
+    return;
+  }
   if (dlCap) {
     try { await dlCap.save({ filename: name, data: blob }); toast('Arquivo salvo'); }
     catch (e) { if (e?.code !== 'declined') toast('Não foi possível salvar o arquivo aqui'); }
@@ -518,7 +587,8 @@ const sportTime = (s, dow) => (s.times && s.times[dow]) || '';
 const sportsOn = dow => S.sports.filter(s => s.days.includes(dow));
 const logsOn = d => S.logs.filter(l => l.date === d);
 const sportLogsOn = d => S.sportLogs.filter(l => l.date === d);
-const trainedDates = () => new Set([...S.logs.map(l => l.date), ...S.sportLogs.map(l => l.date)]);
+const runsOn = d => (S.runs || []).filter(r => r.date === d);
+const trainedDates = () => new Set([...S.logs.map(l => l.date), ...S.sportLogs.map(l => l.date), ...(S.runs || []).map(r => r.date)]);
 function streak() {
   const set = trainedDates(); let n = 0; const d = new Date();
   if (!set.has(ymd(d))) d.setDate(d.getDate() - 1);
@@ -541,7 +611,7 @@ function historyFor(exId) {
 }
 
 /* ============ Navegação ============ */
-const TABS = ['hoje', 'treinos', 'agenda', 'esportes'];
+const TABS = ['hoje', 'treinos', 'agenda', 'corrida', 'esportes'];
 let tab = 'hoje';
 function go(t, dir) {
   if (!TABS.includes(t)) return;
@@ -566,7 +636,7 @@ $('#tabs').addEventListener('click', e => { const b = e.target.closest('button')
 /* ============ Render ============ */
 function render() {
   const m = $('#main');
-  m.innerHTML = `<div class="view">${({ hoje: vHoje, treinos: vTreinos, agenda: vAgenda, esportes: vEsportes })[tab]()}</div>`;
+  m.innerHTML = `<div class="view">${({ hoje: vHoje, treinos: vTreinos, agenda: vAgenda, corrida: vCorrida, esportes: vEsportes })[tab]()}</div>`;
 }
 
 const ICON = {
@@ -598,8 +668,9 @@ function vHoje() {
     const d = new Date(start); d.setDate(start.getDate() + i); const ds = ymd(d);
     const w = logsOn(ds).length, s = sportLogsOn(ds).length, pw = workoutsOn(i).length + sportsOn(i).length;
     let dots = '';
-    if (w) dots += '<span class="dot"></span>'; if (s) dots += '<span class="dot s"></span>';
-    if (!w && !s && pw && ds >= td) dots += '<span class="dot plan"></span>';
+    const rn = runsOn(ds).length;
+    if (w) dots += '<span class="dot"></span>'; if (s) dots += '<span class="dot s"></span>'; if (rn) dots += '<span class="dot r"></span>';
+    if (!w && !s && !rn && pw && ds >= td) dots += '<span class="dot plan"></span>';
     week += `<button class="d press ${ds === td ? 'today' : ''}" data-day="${ds}">${DOW[i]}<b>${d.getDate()}</b><span class="dots">${dots}</span></button>`;
   }
   const monthCount = new Set(S.logs.filter(l => l.date.slice(0, 7) === td.slice(0, 7)).map(l => l.date)).size;
@@ -660,16 +731,17 @@ function vAgenda() {
     if (i >= 35 && out && d.getDate() < 8 && i % 7 === 0) break;
     const w = logsOn(ds).length, s = sportLogsOn(ds).length, dow = d.getDay();
     const plan = ds > td && (workoutsOn(dow).length || sportsOn(dow).length);
-    let dots = ''; if (w) dots += '<span class="dot"></span>'; if (s) dots += '<span class="dot s"></span>'; if (!w && !s && plan) dots += '<span class="dot plan"></span>';
+    const rn = runsOn(ds).length;
+    let dots = ''; if (w) dots += '<span class="dot"></span>'; if (s) dots += '<span class="dot s"></span>'; if (rn) dots += '<span class="dot r"></span>'; if (!w && !s && !rn && plan) dots += '<span class="dot plan"></span>';
     cells += `<button class="c press ${out ? 'out' : ''} ${ds === td ? 'today' : ''} ${w ? 'done' : ''}" data-act="day" data-day="${ds}">${d.getDate()}<span class="dots">${dots}</span></button>`;
   }
   const mm = `${y}-${pad(m + 1)}`;
   const mLogs = S.logs.filter(l => l.date.startsWith(mm)), mSports = S.sportLogs.filter(l => l.date.startsWith(mm));
-  const days = new Set([...mLogs, ...mSports].map(l => l.date)).size;
+  const days = new Set([...mLogs, ...mSports, ...(S.runs || []).filter(r => r.date.startsWith(mm))].map(l => l.date)).size;
   const vol = mLogs.reduce((a, l) => a + (l.volume || 0), 0);
   return `<div class="cal-head"><button class="icon-btn press" data-act="cal-prev">${ICON.left}</button><h1>${MONTHS[m]} <span style="color:var(--muted);font-weight:500">${y}</span></h1><button class="icon-btn press" data-act="cal-next" style="transform:scaleX(-1)">${ICON.left}</button></div>
   <div class="card no-swipe"><div class="cal" id="cal">${cells}</div>
-  <div class="legend"><span><i class="dot"></i>Musculação</span><span><i class="dot s"></i>Esporte</span><span><i class="dot plan"></i>Planejado</span></div></div>
+  <div class="legend"><span><i class="dot"></i>Musculação</span><span><i class="dot s"></i>Esporte</span><span><i class="dot r"></i>Corrida</span><span><i class="dot plan"></i>Planejado</span></div></div>
   <h2>Neste mês</h2>
   <div class="stats"><div class="stat"><b>${days}</b><span>dias ativos</span></div><div class="stat"><b>${mLogs.length}</b><span>treinos</span></div><div class="stat"><b>${mSports.length}</b><span>esportes</span></div></div>
   <div class="stat" style="margin-top:10px"><b>${fmtKg(vol)} kg</b><span>volume total levantado (carga × repetições)</span></div>
@@ -844,7 +916,9 @@ function showDay(ds) {
     const sp = S.sports.map(s => { const on = sportLogsOn(ds).some(l => l.sportId === s.id);
       return `<div class="list-row"><div class="em" style="font-size:22px">${esc(s.emoji)}</div><div class="grow" style="font-weight:600">${esc(s.name)}${s.days.includes(dow) ? ` <span class="meta">· planejado${sportTime(s, dow) ? ' às ' + sportTime(s, dow) : ''}</span>` : ''}</div><button class="tick press ${on ? 'on' : ''}" data-tog="${s.id}">${ICON.check}</button></div>`; }).join('');
     const planned = workoutsOn(dow).map(x => esc(x.name)).join(', ');
+    const rs = runsOn(ds).map(r => `<button class="card run-item press" data-act="run-show" data-id="${r.id}" style="margin-top:8px"><div class="sk">${previewSvg(r.preview)}</div><div class="grow"><div class="title">Corrida · ${fmtKm(r.distance)} km</div><div class="meta">${fmtRunTime(r.elapsed)} · ${fmtPace(r.avgPace)} /km · ${r.kcal} kcal</div></div>${ICON.chev}</button>`).join('');
     return `${w || `<div class="empty" style="padding:18px">Nenhum treino de musculação registrado.${planned ? `<br>Planejado: <b>${planned}</b>` : ''}</div>`}
+      ${rs ? `<label class="f">Corridas</label>${rs}` : ''}
       ${S.sports.length ? `<label class="f">Esportes neste dia</label><div class="card" style="padding:4px 16px">${sp}</div>` : ''}
       ${waterOn(ds) ? `<label class="f">Água</label><div class="card row"><span style="color:var(--water)">${ICON.drop}</span><div class="grow" style="font-weight:650">${fmtL(waterOn(ds))} L</div><div class="meta" style="margin:0">meta ${fmtL(goalMl())} L${waterOn(ds) >= goalMl() ? ' ✓' : ''}</div></div>` : ''}
       ${!ls.length && S.workouts.length && ds <= todayStr() ? `<label class="f">Esqueceu de registrar?</label><button class="btn ghost block press" data-manual>Registrar treino neste dia</button>` : ''}`;
@@ -910,6 +984,7 @@ function updateMini() {
   $('#mini').classList.toggle('on', on); if (on) { $('#miniN').textContent = S.active.name; tickClock(); }
 }
 $('#mini').addEventListener('click', () => { haptic(10); openSession(); });
+$('#runMini').addEventListener('click', () => { haptic(10); openRunScreen('live'); });
 let tickI, wakeLock;
 async function startWorkout(id, dateStr) {
   const w = S.workouts.find(x => x.id === id); if (!w) return;
@@ -1056,13 +1131,14 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && re
 let notifyT;
 async function scheduleNotify(sec) {
   cancelNotify();
+  if (NATIVE) { if (Notification.permission === 'granted') AthonNative.call('notify.schedule', { id: 'rest', title: 'Athon — descanso acabou', body: 'Hora da próxima série 💪', at: Date.now() + sec * 1000 }); return; }
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   notifyT = setTimeout(async () => {
     if (!document.hidden) return;
     try { const reg = await navigator.serviceWorker?.ready; reg?.showNotification('Athon — descanso acabou', { body: 'Hora da próxima série 💪', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'rest', renotify: true, vibrate: [200, 100, 200] }); } catch {}
   }, sec * 1000);
 }
-function cancelNotify() { clearTimeout(notifyT); }
+function cancelNotify() { clearTimeout(notifyT); if (NATIVE) AthonNative.call('notify.cancel', { ids: ['rest'] }); }
 
 /* ============ Cronômetro / Timer avulso ============ */
 const clock = { mode: 'timer', sw: { start: 0, acc: 0, run: false, laps: [] }, tm: { end: 0, total: 60, left: 60, run: false } };
@@ -1120,11 +1196,11 @@ function openTimer() {
 
 /* ============ Ajustes ============ */
 let deferredInstall, eggN = 0, eggT = 0;
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.6.0';
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
 function openSettings() {
   const st = S.settings;
-  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone || NATIVE;
   sheet({
     title: 'Ajustes',
     body: `${S.profile?.name ? `<button class="card row press" data-profile style="width:100%;text-align:left;margin-top:4px"><div class="avatar">${esc(firstName()[0] || 'A').toUpperCase()}</div><div class="grow"><div class="title">${esc(S.profile.name)}</div><div class="meta">${gx('Ele', 'Ela')} · ${ageNow()} anos · ${fmtKg(S.profile.weight)} kg · ${S.profile.height} cm</div></div><span class="chip" style="background:color-mix(in srgb,${bmiCat(bmi())[2]} 15%,transparent);color:${bmiCat(bmi())[2]}">IMC ${fmt1(bmi())}</span></button>` : `<button class="btn ghost block press" data-profile-new style="margin-top:4px">Criar meu perfil</button>`}
@@ -1168,6 +1244,7 @@ function openSettings() {
         const rd = t.closest('[data-rest-def]'); if (rd) { st.rest = +rd.dataset.restDef; save(); $$('[data-rest-def]', el).forEach(b => b.style.cssText = b === rd ? 'background:var(--navy);color:var(--surface)' : ''); haptic(8); }
         if (t.closest('[data-notif]')) {
           if (!('Notification' in window)) return toast('Notificações não suportadas aqui');
+          if (NATIVE && Notification.permission === 'granted') { AthonNative.call('notify.schedule', { id: 'test', title: 'Athon', body: 'Notificações funcionando ✅', at: Date.now() + 4000 }); return toast('Bloqueie a tela: o aviso chega em 4 s'); }
           if (Notification.permission === 'granted') { const reg = await navigator.serviceWorker?.ready; reg ? reg.showNotification('Athon', { body: 'Notificações funcionando ✅', icon: 'icons/icon-192.png' }) : new Notification('Athon', { body: 'Notificações funcionando ✅' }); }
           else { const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Notificações ativadas' : 'Permissão negada'); }
         }
@@ -1176,7 +1253,8 @@ function openSettings() {
           else toast('Use o menu do navegador → “Adicionar à tela inicial”');
         }
         if (t.closest('[data-export]')) {
-          const json = JSON.stringify({ app: 'athon', v: 1, at: new Date().toISOString(), data: { ...S, active: null } }, null, 1);
+          const runPoints = {}; for (const r of S.runs || []) { try { runPoints[r.id] = await RunDB.get(r.id); } catch {} }
+          const json = JSON.stringify({ app: 'athon', v: 2, at: new Date().toISOString(), data: { ...S, active: null }, runPoints });
           await downloadFile(`athon-backup-${todayStr()}.json`, json, 'application/json');
         }
         if (t.closest('[data-import]')) $('#impFile', el).click();
@@ -1186,7 +1264,9 @@ function openSettings() {
         const f = e.target.files[0]; if (!f) return;
         try { const j = JSON.parse(await f.text()); const d = j.data || j; if (!Array.isArray(d.workouts)) throw 0;
           if (!await ask(`Substituir os dados atuais pelo backup (${d.workouts.length} treinos, ${(d.logs || []).length} registros)?`, 'Restaurar', true)) return;
-          S = Object.assign(defaults(), d); S.settings = Object.assign(defaults().settings, d.settings); S.water = Object.assign(defaults().water, d.water); S.water.logs = S.water.logs || {}; save(true); applyTheme(); closeTopSheet(); render(); toast('Backup restaurado');
+          S = Object.assign(defaults(), d); S.settings = Object.assign(defaults().settings, d.settings); S.water = Object.assign(defaults().water, d.water); S.water.logs = S.water.logs || {}; S.runs = Array.isArray(d.runs) ? d.runs : [];
+          if (j.runPoints) for (const pts of Object.values(j.runPoints)) { try { await RunDB.put(pts); } catch {} }
+          save(true); applyTheme(); closeTopSheet(); render(); toast('Backup restaurado');
         } catch { toast('Arquivo inválido'); }
       };
     }
@@ -1270,7 +1350,7 @@ function checkWater() {
   const W = S.water;
   if (!W.enabled || waterToday() >= goalMl() || inQuiet() || Date.now() < nextWaterAt()) return;
   const granted = 'Notification' in window && Notification.permission === 'granted';
-  if (document.hidden && !granted) return; // espera o app voltar para avisar
+  if (document.hidden && (!granted || NATIVE)) return; // no app nativo os avisos em 2º plano já foram agendados
   W.lastRemind = Date.now(); save();
   if (document.hidden) {
     navigator.serviceWorker?.ready.then(reg => reg.showNotification('Hora de beber água 💧', {
@@ -1496,7 +1576,7 @@ function openProfile() {
 
 /* ============ Informações do aplicativo ============ */
 function openAbout() {
-  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone || NATIVE;
   sheet({
     title: 'Informações do aplicativo',
     body: `<div class="ab">
@@ -1521,12 +1601,525 @@ function openAbout() {
         <div class="list-row"><div class="grow">Versão</div><b>${APP_VERSION}</b></div>
         <div class="list-row"><div class="grow">Funciona offline</div><span class="meta" style="margin:0">Sim</span></div>
         <div class="list-row"><div class="grow">Seus dados</div><span class="meta" style="margin:0;text-align:right">Só neste aparelho</span></div>
-        <div class="list-row"><div class="grow">Modo</div><span class="meta" style="margin:0">${standalone ? 'App instalado' : 'Navegador'}</span></div>
+        <div class="list-row"><div class="grow">Modo</div><span class="meta" style="margin:0">${NATIVE ? 'App do iPhone' : standalone ? 'App instalado' : 'Navegador'}</span></div>
       </div>
       <div class="ab-credit">Criado por Kinui D. de Assis</div>
     </div>`
   });
 }
+
+/* ============ Corrida com GPS ============
+   Duas fontes de localização com a mesma interface:
+   - App nativo do iPhone (window.AthonNative): o Swift grava os pontos em disco e segue com a tela bloqueada.
+   - Navegador (Geolocation API): só funciona com o app aberto e a tela ligada.
+   O motor de filtragem abaixo é o mesmo algoritmo usado no Swift (RunTracker.swift). */
+const NATIVE = !!(window.AthonNative && window.AthonNative.isNative);
+const RUN_CFG = { maxAcc: 25, maxSpeed: 12.5, minStep: 3, startAcc: 20 };
+const r1 = v => Math.round(v * 10) / 10;
+const hav = (a, b) => {
+  const R = 6371008.8, k = Math.PI / 180, dLa = (b.lat - a.lat) * k, dLo = (b.lon - a.lon) * k;
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * k) * Math.cos(b.lat * k) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+};
+const fmtPace = s => !s || !isFinite(s) || s > 3599 ? '--:--' : `${Math.floor(s / 60)}:${pad(Math.round(s % 60) === 60 ? 59 : Math.round(s % 60))}`;
+const fmtKm = m => (Math.floor(m / 10) / 100).toFixed(2).replace('.', ',');
+const fmtRunTime = sec => { sec = Math.max(0, Math.floor(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60; return h ? `${h}:${pad(m)}:${pad(sec % 60)}` : `${pad(m)}:${pad(sec % 60)}`; };
+
+/* ---------- armazenamento dos pontos (IndexedDB) ---------- */
+const RunDB = (() => {
+  let dbp;
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('athon', 1);
+    r.onupgradeneeded = () => { const st = r.result.createObjectStore('points', { keyPath: ['run', 'i'] }); st.createIndex('run', 'run'); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => {
+    const t = db.transaction('points', mode), out = fn(t.objectStore('points'));
+    t.oncomplete = () => res(out instanceof IDBRequest ? out.result : out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); };
+  return {
+    put: pts => pts.length ? tx('readwrite', st => { pts.forEach(p => st.put(p)); }) : Promise.resolve(),
+    get: run => tx('readonly', st => st.index('run').getAll(run)).then(a => (a || []).sort((x, y) => x.i - y.i)),
+    del: run => tx('readwrite', st => { st.index('run').openKeyCursor(IDBKeyRange.only(run)).onsuccess = e => { const c = e.target.result; if (c) { st.delete(c.primaryKey); c.continue(); } }; }),
+  };
+})();
+
+/* ---------- motor (usado no modo navegador; espelha o Swift) ---------- */
+class RunEngine {
+  constructor(s) { Object.assign(this, { id: null, status: 'idle', startedAt: 0, activeBase: 0, resumedAt: 0, distance: 0, seq: 0, segment: 0, last: null, maxGap: 0, lastFixAt: 0, speed: 0, lastFix: null }, s || {}); }
+  elapsed(now = Date.now()) { return this.activeBase + (this.status === 'running' ? Math.max(0, now - this.resumedAt) / 1000 : 0); }
+  start(id) { Object.assign(this, { id, status: 'running', startedAt: Date.now(), resumedAt: Date.now(), activeBase: 0, distance: 0, seq: 0, segment: 0, last: null, maxGap: 0, lastFixAt: 0, speed: 0 }); }
+  pause() { if (this.status !== 'running') return; this.activeBase = this.elapsed(); this.status = 'paused'; this.lastFixAt = 0; this.speed = 0; }
+  resume() { if (this.status !== 'paused' && this.status !== 'interrupted') return; this.status = 'running'; this.resumedAt = Date.now(); this.segment++; this.last = null; this.lastFixAt = 0; }
+  stop() { if (this.status === 'running') this.activeBase = this.elapsed(); if (this.id) this.status = 'finished'; }
+  curPace() { return this.status === 'running' && this.speed > 0.5 ? 1000 / this.speed : 0; }
+  process(f) {
+    this.lastFix = f;
+    if (this.status !== 'running') return null;
+    if (this.lastFixAt) this.maxGap = Math.max(this.maxGap, (f.t - this.lastFixAt) / 1000);
+    this.lastFixAt = f.t;
+    if (!(f.acc > 0 && f.acc <= RUN_CFG.maxAcc) || Date.now() - f.t > 15000) return null;
+    let d = 0, ok = !this.last;
+    if (this.last) {
+      const dt = (f.t - this.last.t) / 1000;
+      if (dt > 0) { d = hav(this.last, f); ok = d / dt <= RUN_CFG.maxSpeed && d >= Math.max(RUN_CFG.minStep, (f.acc + this.last.acc) / 4); }
+      if (ok) { const v = f.spd != null && f.spd >= 0 ? f.spd : d / dt; this.speed = this.speed ? this.speed * 0.6 + v * 0.4 : v; }
+    }
+    if (!ok) return null;
+    this.distance += d; this.seq++;
+    this.last = { lat: f.lat, lon: f.lon, t: f.t, acc: f.acc };
+    return { run: this.id, i: this.seq, s: this.segment, lat: f.lat, lon: f.lon, t: f.t, acc: r1(f.acc), alt: f.alt != null ? r1(f.alt) : null, spd: f.spd != null && f.spd >= 0 ? Math.round(f.spd * 100) / 100 : null, d: r1(this.distance) };
+  }
+  state() { return { id: this.id, status: this.status, startedAt: this.startedAt, elapsed: this.elapsed(), distance: this.distance, seq: this.seq, segment: this.segment, maxGap: this.maxGap, curPace: this.curPace(), lastFix: this.lastFix, source: 'web' }; }
+}
+
+/* ---------- fonte: navegador ---------- */
+const WebTracker = (() => {
+  const KEYR = 'athon.run.active', ls = {};
+  let eng = new RunEngine(), watch = null, buf = [], wake = null, saveT = 0;
+  const emit = (ev, v) => (ls[ev] || []).forEach(f => { try { f(v); } catch (e) { console.error(e); } });
+  const persist = force => { const now = Date.now(); if (!force && now - saveT < 4000) return; saveT = now; LS.set(KEYR, JSON.stringify({ ...eng, savedElapsed: eng.elapsed() })); };
+  try { // recuperação após fechar a página no meio da corrida
+    const s = JSON.parse(LS.get(KEYR) || 'null');
+    if (s && s.id) { eng = new RunEngine(s); if (s.status === 'running' || s.status === 'paused') { eng.activeBase = s.savedElapsed || s.activeBase; eng.status = 'interrupted'; eng.last = null; }
+      RunDB.get(s.id).then(p => { buf = p; }).catch(() => {}); }
+  } catch {}
+  const wakeOn = async () => { try { wake = await navigator.wakeLock?.request('screen'); } catch {} };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && watch != null) wakeOn(); });
+  const begin = () => {
+    if (watch != null || !navigator.geolocation) return;
+    watch = navigator.geolocation.watchPosition(p => {
+      const c = p.coords, f = { lat: c.latitude, lon: c.longitude, acc: c.accuracy, alt: c.altitude, spd: c.speed, t: p.timestamp || Date.now() };
+      const pt = eng.process(f);
+      if (pt) { buf.push(pt); RunDB.put([pt]).catch(() => {}); }
+      if (eng.id) persist(!!pt && eng.seq % 10 === 0);
+      emit('run.location', { ...f, accepted: !!pt, s: eng.segment, seq: eng.seq, distance: eng.distance, elapsed: eng.elapsed(), status: eng.status, curPace: eng.curPace() });
+    }, err => emit('run.error', { code: err.code, message: err.message }), { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+    wakeOn();
+  };
+  const end = () => { if (watch != null) navigator.geolocation.clearWatch(watch); watch = null; try { wake?.release(); } catch {} wake = null; };
+  const st = () => eng.state();
+  return {
+    kind: 'web',
+    async perm() { try { const p = await navigator.permissions?.query({ name: 'geolocation' }); return p ? ({ granted: 'whenInUse', denied: 'denied' })[p.state] || 'prompt' : 'prompt'; } catch { return 'prompt'; } },
+    ask() { return new Promise(res => { if (!navigator.geolocation) return res('denied'); navigator.geolocation.getCurrentPosition(() => res('whenInUse'), e => res(e.code === 1 ? 'denied' : 'whenInUse'), { enableHighAccuracy: true, timeout: 15000 }); }); },
+    async warmup() { begin(); return true; },
+    async cooldown() { if (!eng.id || eng.status === 'finished' || eng.status === 'idle') end(); return true; },
+    async start(id) { buf = []; eng.start(id); persist(true); begin(); emit('run.state', st()); return st(); },
+    async pause() { eng.pause(); persist(true); emit('run.state', st()); return st(); },
+    async resume() { eng.resume(); persist(true); begin(); emit('run.state', st()); return st(); },
+    async stop() { eng.stop(); persist(true); end(); emit('run.state', st()); return st(); },
+    async state() { return st(); },
+    async points(from) { if (!buf.length && eng.id) { try { buf = await RunDB.get(eng.id); } catch {} } return buf.filter(p => p.i >= from); },
+    async discard(id) { if (eng.id === id && (eng.status === 'running' || eng.status === 'paused')) return false; eng = new RunEngine(); buf = []; LS.del(KEYR); end(); return true; },
+    on(ev, fn) { (ls[ev] = ls[ev] || []).push(fn); },
+  };
+})();
+
+/* ---------- fonte: app nativo do iPhone ---------- */
+const NativeTracker = NATIVE ? {
+  kind: 'native',
+  perm: () => AthonNative.call('run.permission'),
+  ask: () => AthonNative.call('run.requestPermission'),
+  warmup: () => AthonNative.call('run.warmup'),
+  cooldown: () => AthonNative.call('run.cooldown'),
+  start: id => AthonNative.call('run.start', { id, name: S.profile?.name ? 'Corrida de ' + firstName() : 'Corrida' }),
+  pause: () => AthonNative.call('run.pause'),
+  resume: () => AthonNative.call('run.resume'),
+  stop: () => AthonNative.call('run.stop'),
+  state: () => AthonNative.call('run.state'),
+  points: from => AthonNative.call('run.points', { from }),
+  discard: id => AthonNative.call('run.discard', { id }),
+  on: (ev, fn) => AthonNative.on(ev, fn),
+} : null;
+const Tracker = NativeTracker || WebTracker;
+
+/* ---------- resumo da corrida ---------- */
+function summarizeRun(pts, st) {
+  const kg = S.profile?.weight || 70;
+  let at = 0, kcal = 0, maxSpd = 0, prev = null;
+  const series = []; // [tempo ativo (s), distância (m)]
+  pts.forEach(p => {
+    if (prev && p.s === prev.s) {
+      const dt = (p.t - prev.t) / 1000, dd = Math.max(0, p.d - prev.d);
+      if (dt > 0) {
+        at += dt; const v = dd / dt; maxSpd = Math.max(maxSpd, Math.min(v, RUN_CFG.maxSpeed));
+        const vm = v * 60, vo2 = vm < 134 ? 0.1 * vm + 3.5 : 0.2 * vm + 3.5; // ACSM (ml/kg/min)
+        kcal += vo2 * kg * (dt / 60) / 1000 * 5;
+      }
+    }
+    series.push([at, p.d]); prev = p;
+  });
+  const dist = st.distance || (pts.length ? pts[pts.length - 1].d : 0), dur = st.elapsed || at;
+  // parciais por km (interpolando o tempo na passagem de cada km)
+  const splits = []; let k = 1, lastT = 0;
+  for (let i = 1; i < series.length; i++) {
+    const [t0, d0] = series[i - 1], [t1, d1] = series[i];
+    while (d1 >= k * 1000 && d1 > d0) { const tk = t0 + (k * 1000 - d0) / (d1 - d0) * (t1 - t0); splits.push({ km: k, sec: tk - lastT }); lastT = tk; k++; }
+  }
+  const rest = dist - (k - 1) * 1000;
+  if (rest >= 50 && series.length) splits.push({ km: r1(k - 1 + rest / 1000), sec: series[series.length - 1][0] - lastT, partial: true });
+  // melhor ritmo: trecho contínuo mais rápido de 500 m (ou 200 m em corridas curtas)
+  const win = dist >= 1000 ? 500 : 200; let best = 0;
+  for (let i = 0, j = 0; i < series.length; i++) {
+    while (j < series.length && series[j][1] - series[i][1] < win) j++;
+    if (j >= series.length) break;
+    const pace = (series[j][0] - series[i][0]) / ((series[j][1] - series[i][1]) / 1000);
+    if (pace > 60 && (!best || pace < best)) best = pace;
+  }
+  // miniatura do percurso (0–100, mantendo a proporção) para lista e PDF
+  const preview = routePreview(pts);
+  return { distance: r1(dist), elapsed: Math.round(dur), avgPace: dist > 20 ? dur / (dist / 1000) : 0, bestPace: best, avgSpeed: dur ? dist / dur * 3.6 : 0, maxSpeed: maxSpd * 3.6,
+    kcal: Math.round(kcal), splits, preview, points: pts.length, maxGap: Math.round(st.maxGap || 0) };
+}
+function routePreview(pts, n = 70) {
+  if (pts.length < 2) return [];
+  const lat0 = pts.reduce((a, p) => a + p.lat, 0) / pts.length, kx = Math.cos(lat0 * Math.PI / 180);
+  const xy = pts.map(p => [p.lon * kx, -p.lat, p.s]);
+  const xs = xy.map(p => p[0]), ys = xy.map(p => p[1]);
+  const minX = Math.min(...xs), minY = Math.min(...ys), span = Math.max(Math.max(...xs) - minX, Math.max(...ys) - minY) || 1e-9;
+  const ox = (span - (Math.max(...xs) - minX)) / 2, oy = (span - (Math.max(...ys) - minY)) / 2;
+  const step = Math.max(1, Math.ceil(xy.length / n)), out = [];
+  xy.forEach((p, i) => { if (i % step === 0 || i === xy.length - 1 || (i && p[2] !== xy[i - 1][2])) out.push([Math.round((p[0] - minX + ox) / span * 1000) / 10, Math.round((p[1] - minY + oy) / span * 1000) / 10, p[2]]); });
+  return out;
+}
+function previewSvg(pv, stroke = 'currentColor') {
+  if (!pv || pv.length < 2) return '<svg viewBox="0 0 100 100"></svg>';
+  let d = ''; pv.forEach((p, i) => { d += (i && pv[i - 1][2] === p[2] ? 'L' : 'M') + p[0] + ' ' + p[1]; });
+  const a = pv[0], b = pv[pv.length - 1];
+  return `<svg viewBox="-6 -6 112 112"><path d="${d}" fill="none" stroke="${stroke}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${a[0]}" cy="${a[1]}" r="6" fill="#1E9E6A" stroke="#fff" stroke-width="2"/><circle cx="${b[0]}" cy="${b[1]}" r="6" fill="#D64545" stroke="#fff" stroke-width="2"/></svg>`;
+}
+
+/* ---------- mapa (Leaflet + mapa CARTO/OpenStreetMap; sem internet desenha o percurso sobre uma grade) ---------- */
+let leafletP;
+const loadLeaflet = () => leafletP || (leafletP = new Promise(res => {
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'vendor/leaflet/leaflet.css'; document.head.append(l);
+  const s = document.createElement('script'); s.src = 'vendor/leaflet/leaflet.js'; s.onload = () => res(window.L || null); s.onerror = () => res(null); document.head.append(s);
+}));
+function makeMap(box, { interactive = true } = {}) {
+  const api = { segs: [], me: null, start: null, end: null, follow: true, fb: null };
+  const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : mqDark.matches;
+  const fallback = () => { box.innerHTML = '<div class="map-fb"></div>'; api.fb = box.firstChild; };
+  const drawFb = () => {
+    if (!api.fb) return; const pts = api.segs.flat(); if (pts.length < 2) { api.fb.innerHTML = ''; return; }
+    const pv = routePreview(pts.map((p, i) => ({ lat: p[0], lon: p[1], s: p[2] ?? 0 })), 400); api.fb.innerHTML = previewSvg(pv, 'var(--navy)');
+  };
+  api.ready = loadLeaflet().then(L => {
+    if (!L || !box.isConnected) { fallback(); return api; }
+    box.innerHTML = '<div class="lmap"></div>';
+    const m = L.map(box.firstChild, { zoomControl: false, attributionControl: true, dragging: interactive, scrollWheelZoom: interactive, doubleClickZoom: interactive, touchZoom: interactive, tap: false }).setView([-12.15, -45.0], 15);
+    L.tileLayer(`https://{s}.basemaps.cartocdn.com/${isDark() ? 'dark_all' : 'light_all'}/{z}/{x}/{y}{r}.png`, { subdomains: 'abcd', maxZoom: 19, attribution: '© OpenStreetMap © CARTO' }).addTo(m);
+    m.on('dragstart', () => { api.follow = false; });
+    api.L = L; api.map = m; api.layers = []; api.redraw(); return api;
+  });
+  const color = () => getComputedStyle(document.documentElement).getPropertyValue('--navy').trim() || '#13285B';
+  const icon = cls => api.L.divIcon({ className: '', html: `<div class="${cls}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] });
+  api.redraw = () => {
+    if (!api.map) return drawFb();
+    api.layers.forEach(l => l.remove()); api.layers = [];
+    api.segs.forEach(s => { if (s.length > 1) api.layers.push(api.L.polyline(s.map(p => [p[0], p[1]]), { color: color(), weight: 5, opacity: .9, lineCap: 'round', lineJoin: 'round' }).addTo(api.map)); });
+    const all = api.segs.flat();
+    if (all.length) api.layers.push(api.L.marker([all[0][0], all[0][1]], { icon: icon('pin a'), interactive: false }).addTo(api.map));
+    if (api.end && all.length) api.layers.push(api.L.marker([all[all.length - 1][0], all[all.length - 1][1]], { icon: icon('pin b'), interactive: false }).addTo(api.map));
+    if (api.me) { api.layers.push(api.L.circle([api.me.lat, api.me.lon], { radius: api.me.acc || 10, color: '#2B86CF', weight: 1, fillOpacity: .12, interactive: false }).addTo(api.map)); api.layers.push(api.L.marker([api.me.lat, api.me.lon], { icon: icon('me-dot'), interactive: false }).addTo(api.map)); }
+  };
+  api.setPoints = pts => { api.segs = []; let cur = null, last = null; pts.forEach(p => { if (!cur || p.s !== last) { cur = []; api.segs.push(cur); } cur.push([p.lat, p.lon, p.s]); last = p.s; }); api.redraw(); };
+  api.addPoint = p => { const seg = api.segs[api.segs.length - 1]; if (!seg || seg[seg.length - 1][2] !== p.s) api.segs.push([[p.lat, p.lon, p.s]]); else seg.push([p.lat, p.lon, p.s]); api.redraw(); };
+  api.setMe = f => { api.me = f; api.redraw(); if (api.map && api.follow && f) api.map.setView([f.lat, f.lon], Math.max(api.map.getZoom(), 16), { animate: true }); };
+  api.fit = () => { const all = api.segs.flat(); if (!api.map || !all.length) return; if (all.length === 1) api.map.setView([all[0][0], all[0][1]], 16); else api.map.fitBounds(api.L.latLngBounds(all.map(p => [p[0], p[1]])), { padding: [28, 28] }); };
+  api.recenter = () => { api.follow = true; if (api.me && api.map) api.map.setView([api.me.lat, api.me.lon], 17); else api.fit(); };
+  api.size = () => api.map && api.map.invalidateSize();
+  api.destroy = () => { try { api.map && api.map.remove(); } catch {} };
+  return api;
+}
+
+/* ---------- controle da corrida (tela) ---------- */
+const RUNI = {
+  run: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14.5" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v5M6.5 11.5l2.5-3 4 1 2.5 3.5 3 1M11 15l-1-5.5"/></svg>',
+  pause: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+  stop: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+  target: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
+};
+const run = { st: null, stAt: 0, map: null, pts: [], lastSeq: 0, fix: null, mode: 'idle', syncing: null, tick: null };
+const runActive = () => run.st && (run.st.status === 'running' || run.st.status === 'paused');
+
+Tracker.on('run.location', e => {
+  run.fix = { lat: e.lat, lon: e.lon, acc: e.acc, t: e.t };
+  if (e.status) { run.st = Object.assign(run.st || {}, { status: e.status, distance: e.distance, elapsed: e.elapsed, seq: e.seq, curPace: e.curPace }); run.stAt = Date.now(); }
+  if (run.map) run.map.setMe(run.fix);
+  if (e.accepted && e.seq > run.lastSeq) syncRunPoints();
+  paintRun();
+});
+Tracker.on('run.state', s => { run.st = s; run.stAt = Date.now(); paintRun(); updateRunMini(); });
+Tracker.on('run.error', e => { if (e.code === 1) toast('Permissão de localização negada'); });
+
+// Busca no app nativo (ou no navegador) os pontos ainda não salvos: é isso que recupera o trecho gravado com a tela bloqueada.
+function syncRunPoints() {
+  if (run.syncing) { run.syncAgain = true; return run.syncing; }
+  run.syncing = (async () => {
+    try {
+      const st = await Tracker.state(); if (!st || !st.id) return;
+      run.st = st; run.stAt = Date.now();
+      const pts = (await Tracker.points(run.lastSeq + 1)).map(p => ({ ...p, run: st.id }));
+      if (pts.length) {
+        await RunDB.put(pts);
+        pts.forEach(p => { run.pts.push(p); if (run.map) run.map.addPoint(p); });
+        run.lastSeq = pts[pts.length - 1].i;
+      }
+    } catch (e) { console.error(e); }
+    finally { run.syncing = null; paintRun(); updateRunMini(); if (run.syncAgain) { run.syncAgain = false; syncRunPoints(); } }
+  })();
+  return run.syncing;
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && (runActive() || run.mode !== 'idle')) syncRunPoints(); });
+
+function liveElapsed() { if (!run.st) return 0; return (run.st.elapsed || 0) + (run.st.status === 'running' ? (Date.now() - run.stAt) / 1000 : 0); }
+function liveKcal() { const kg = S.profile?.weight || 70, e = liveElapsed(); if (!e) return 0; const v = (run.st?.distance || 0) / e * 60, vo2 = v < 134 ? 0.1 * v + 3.5 : 0.2 * v + 3.5; return vo2 * kg * (e / 60) / 1000 * 5; }
+
+function paintRun() {
+  const scr = $('#runScr'); if (!scr || !scr.classList.contains('on')) return;
+  const st = run.st || {}, e = liveElapsed(), dist = st.distance || 0, acc = run.fix?.acc;
+  const chip = $('#rsGps'); if (chip) { chip.className = 'gps-chip ' + (!acc ? '' : acc <= 10 ? 'good' : acc <= RUN_CFG.maxAcc ? 'mid' : 'bad'); $('span', chip).textContent = acc ? `GPS ±${Math.round(acc)} m` : 'Procurando GPS…'; }
+  const set = (id, v) => { const x = $(id); if (x && x.textContent !== v) x.textContent = v; };
+  set('#rsDist', fmtKm(dist)); set('#rsTime', fmtRunTime(e)); set('#rsCur', fmtPace(st.curPace)); set('#rsAvg', fmtPace(dist > 20 ? e / (dist / 1000) : 0));
+  set('#rsSpd', (dist && e ? dist / e * 3.6 : 0).toFixed(1).replace('.', ',')); set('#rsKcal', String(Math.round(liveKcal())));
+  if (run.mode === 'prep') { const ok = acc && acc <= RUN_CFG.startAcc; const b = $('#rsGo'); if (b) b.textContent = ok ? 'Começar' : acc ? `Sinal fraco (±${Math.round(acc)} m) · começar` : 'Começar sem esperar o GPS'; }
+  const stEl = $('#rsStatus'); if (stEl && run.mode === 'live') {
+    const p = st.status === 'paused';
+    stEl.className = 'rs-status' + (p ? ' paused' : '');
+    stEl.innerHTML = `<i></i>${p ? 'Pausada · segure Finalizar para encerrar' : NATIVE ? 'Gravando · pode bloquear a tela ou usar outros apps' : 'Gravando · mantenha esta tela aberta'}`;
+    const c = $('#rsCtrl'); if (c && c.dataset.st !== st.status) { c.dataset.st = st.status; c.innerHTML = p
+      ? `<button class="btn go press" data-r="resume">${ICON.play} Retomar</button><button class="btn danger hold press" data-r="finish">${RUNI.stop} Finalizar</button>`
+      : `<button class="btn primary press" data-r="pause">${RUNI.pause} Pausar</button>`; }
+  }
+}
+function updateRunMini() {
+  const on = runActive() && !$('#runScr')?.classList.contains('on');
+  const m = $('#runMini'); if (!m) return; m.classList.toggle('on', !!on);
+  if (on) { $('#runMiniT').textContent = `${fmtKm(run.st.distance || 0)} km · ${fmtRunTime(liveElapsed())}`; $('#runMiniN').textContent = run.st.status === 'paused' ? 'Corrida pausada' : 'Corrida'; }
+}
+setInterval(() => { if (runActive()) { paintRun(); updateRunMini(); } }, 1000);
+
+function openRunScreen(mode) {
+  run.mode = mode;
+  let scr = $('#runScr');
+  if (!scr) { scr = document.createElement('section'); scr.id = 'runScr'; scr.setAttribute('aria-label', 'Corrida'); document.body.append(scr); }
+  const prep = mode === 'prep';
+  scr.innerHTML = `<div class="rs-map"><div id="rsMapBox" style="position:absolute;inset:0"></div>
+      <div class="rs-top"><button class="fab press" data-r="${prep ? 'cancel' : 'min'}" aria-label="${prep ? 'Cancelar' : 'Minimizar'}">${prep ? ICON.close : ICON.down}</button><div class="gps-chip" id="rsGps"><i></i><span>Procurando GPS…</span></div></div>
+      <button class="fab press rs-recenter" data-r="center" aria-label="Centralizar">${RUNI.target}</button></div>
+    <div class="rs-panel">
+      <div class="rs-big"><b id="rsDist">0,00</b><span>km</span></div>
+      <div class="rs-grid"><div><b id="rsTime">00:00</b><span>tempo</span></div><div><b id="rsCur">--:--</b><span>ritmo atual</span></div><div><b id="rsAvg">--:--</b><span>ritmo médio</span></div>
+        <div><b id="rsSpd">0,0</b><span>km/h</span></div><div><b id="rsKcal">0</b><span>kcal</span></div><div><b>${S.profile?.weight ? fmtKg(S.profile.weight) : '70'}</b><span>kg (calorias)</span></div></div>
+      ${prep ? `<button class="btn go block press" id="rsGo" data-r="go" style="height:58px;font-size:17px;border-radius:18px">Começar</button>
+        <div class="mode-note">${NATIVE ? '<b>GPS em segundo plano ativo.</b> Depois de começar, pode bloquear a tela, guardar o celular no bolso ou usar outros apps.' : '<b>Modo navegador:</b> o iPhone pausa o GPS quando a tela bloqueia. Mantenha esta tela aberta, ou use o app Athon instalado pelo guia do iPhone.'}</div>`
+      : `<div class="rs-status" id="rsStatus"><i></i>Gravando</div><div class="rs-ctrl" id="rsCtrl"></div>`}
+    </div>`;
+  requestAnimationFrame(() => scr.classList.add('on'));
+  document.body.style.overflow = 'hidden';
+  if (!history.state?.run) history.pushState({ run: true }, '');
+  run.map && run.map.destroy();
+  run.map = makeMap($('#rsMapBox', scr));
+  run.map.ready.then(m => { m.size(); m.setPoints(run.pts); if (run.fix) m.setMe(run.fix); else m.fit(); setTimeout(() => m.size(), 400); });
+  updateRunMini(); paintRun();
+}
+function closeRunScreen() {
+  const scr = $('#runScr'); if (!scr) return;
+  scr.classList.remove('on'); document.body.style.overflow = '';
+  setTimeout(() => { if (!scr.classList.contains('on')) { run.map && run.map.destroy(); run.map = null; scr.remove(); } }, 380);
+  if (run.mode === 'prep') { Tracker.cooldown(); run.mode = 'idle'; }
+  updateRunMini(); if (tab === 'corrida' || tab === 'hoje') render();
+}
+addEventListener('popstate', () => { if ($('#runScr')?.classList.contains('on') && !sheetStack.length) closeRunScreen(); });
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('#runScr [data-r]'); if (!b) return;
+  const a = b.dataset.r;
+  if (a === 'cancel' || a === 'min') { haptic(8); history.back(); }
+  else if (a === 'center') { haptic(8); run.map && run.map.recenter(); }
+  else if (a === 'go') { haptic(12); beginRun(); }
+  else if (a === 'pause') { haptic([15, 40, 15]); run.st = await Tracker.pause(); run.stAt = Date.now(); paintRun(); }
+  else if (a === 'resume') { haptic([15, 40, 15]); run.st = await Tracker.resume(); run.stAt = Date.now(); paintRun(); }
+});
+// "Finalizar" pede para segurar ~1 s: evita encerrar a corrida sem querer no bolso
+(() => { let t = null, btn = null;
+  const down = e => { const b = e.target.closest('#runScr [data-r=finish]'); if (!b) return; btn = b; b.classList.add('ing'); haptic(10); t = setTimeout(() => { b.classList.remove('ing'); t = null; haptic([30, 60, 30]); finishRun(); }, 1100); };
+  const up = () => { if (t) { clearTimeout(t); t = null; if (btn) { btn.classList.remove('ing'); toast('Segure o botão para finalizar'); } } btn = null; };
+  document.addEventListener('pointerdown', down); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+})();
+
+async function startRunFlow() {
+  if (runActive()) { openRunScreen('live'); return; }
+  let p = await Tracker.perm().catch(() => 'prompt');
+  if (p === 'prompt') {
+    const ok = await locationExplainer(); if (!ok) return;
+    p = await Tracker.ask().catch(() => 'denied');
+  }
+  if (p === 'denied' || p === 'restricted') { locationDenied(); return; }
+  run.pts = []; run.lastSeq = 0; run.fix = null; run.st = { status: 'idle', distance: 0, elapsed: 0 }; run.stAt = Date.now();
+  await Tracker.warmup().catch(() => {});
+  openRunScreen('prep');
+}
+function locationExplainer() {
+  return new Promise(res => {
+    let decided = false;
+    sheet({ title: 'Localização durante a corrida',
+      body: `<div style="text-align:center;color:var(--ok);margin:4px 0 10px">${RUNI.run.replace('width="22" height="22"', 'width="44" height="44" style="margin:0 auto"')}</div>
+        <p class="t" style="margin:0 0 12px;line-height:1.55">O Athon usa a localização <b>só enquanto você estiver numa corrida que você mesmo iniciou</b>, para desenhar o percurso e medir distância, tempo e ritmo.</p>
+        <div class="card" style="padding:4px 16px">
+          <div class="list-row"><div class="grow"><b>Com a tela bloqueada</b><div class="meta">No app do iPhone, o GPS continua durante a corrida, mesmo no bolso ou usando outros apps. O iPhone mostra um aviso azul no topo enquanto isso acontece.</div></div></div>
+          <div class="list-row"><div class="grow"><b>Nada sai do aparelho</b><div class="meta">O percurso fica salvo só no seu celular. Nenhum dado é enviado a servidores.</div></div></div>
+          <div class="list-row"><div class="grow"><b>Você controla</b><div class="meta">Ao pausar ou finalizar, a gravação para. Fora das corridas, o Athon não acessa sua localização.</div></div></div>
+        </div>
+        <p class="meta" style="margin-top:12px">Na próxima tela, escolha <b>“Permitir Durante o Uso”</b>. Não é preciso “Sempre”.</p>`,
+      foot: `<button class="btn ghost press grow" data-close>Agora não</button><button class="btn go press grow" data-ok>Continuar</button>`,
+      onClose() { if (!decided) res(false); },
+      onMount(el) { $('[data-ok]', el).onclick = () => { decided = true; res(true); closeTopSheet(); }; $('.sh-foot [data-close]', el).onclick = () => closeTopSheet(); } });
+  });
+}
+function locationDenied() {
+  sheet({ title: 'Localização bloqueada',
+    body: `<p class="t" style="margin:0 0 10px;line-height:1.55">Sem acesso à localização, o Athon não consegue medir a corrida.</p>
+      <p class="meta">${NATIVE ? 'Abra Ajustes → Athon → Localização e escolha “Durante o Uso”, com “Localização Precisa” ligada.' : 'Libere a localização para este site nas configurações do navegador (no iPhone: Ajustes → Safari → Localização).'}</p>`,
+    foot: NATIVE ? `<button class="btn primary block press" data-os>Abrir Ajustes do iPhone</button>` : `<button class="btn primary block press" data-close>Entendi</button>`,
+    onMount(el) { const o = $('[data-os]', el); if (o) o.onclick = () => AthonNative.call('app.openSettings'); const c = $('.sh-foot [data-close]', el); if (c) c.onclick = closeTopSheet; } });
+}
+function beginRun() {
+  const cd = document.createElement('div'); cd.id = 'countdown'; document.body.append(cd);
+  let n = 3; const step = async () => {
+    if (n === 0) {
+      cd.remove();
+      const id = 'run-' + uid();
+      run.pts = []; run.lastSeq = 0;
+      try { run.st = await Tracker.start(id); } catch (err) { toast('Não foi possível iniciar o GPS'); return; }
+      run.stAt = Date.now(); run.mode = 'live'; haptic([30, 60, 30]); beep(1);
+      openRunScreen('live'); return;
+    }
+    cd.innerHTML = `<b>${n}</b>`; haptic(15); n--; setTimeout(step, 900);
+  };
+  step();
+}
+async function finishRun() {
+  let st;
+  try { st = await Tracker.stop(); } catch { toast('Erro ao finalizar'); return; }
+  await syncRunPoints(); run.st = st;
+  const pts = await RunDB.get(st.id).catch(() => run.pts);
+  const sum = summarizeRun(pts, st);
+  const rec = { id: st.id, date: ymd(new Date(st.startedAt || pts[0]?.t || Date.now())), start: st.startedAt || pts[0]?.t || Date.now(), end: Date.now(), source: Tracker.kind, synced: false, ...sum };
+  if (sum.distance < 10 && sum.points < 2) {
+    const keep = await ask('A corrida ficou sem percurso registrado (menos de 10 m). Salvar mesmo assim?', 'Salvar', false);
+    if (!keep) { await Tracker.discard(st.id); await RunDB.del(st.id).catch(() => {}); run.st = null; run.mode = 'idle'; history.back(); toast('Corrida descartada'); return; }
+  }
+  S.runs = (S.runs || []).filter(r => r.id !== rec.id); S.runs.push(rec); S.runs.sort((a, b) => a.start - b.start);
+  save(true); await Tracker.discard(st.id).catch(() => {});
+  run.st = null; run.mode = 'idle'; run.pts = []; run.lastSeq = 0; updateRunMini(); render();
+  if ($('#runScr')?.classList.contains('on')) history.back();
+  setTimeout(() => { showRun(rec.id, true); syncRuns(); }, 420);
+}
+
+/* ---------- detalhe / resumo ---------- */
+async function showRun(id, fresh) {
+  const r = (S.runs || []).find(x => x.id === id); if (!r) return;
+  const maxSplit = Math.max(...r.splits.map(s => s.sec / (s.partial ? (s.km % 1 || 1) : 1)), 1);
+  let mapApi;
+  sheet({
+    title: fresh ? `Corrida concluída, ${gx('campeão', 'campeã')}!` : 'Corrida',
+    body: `<div class="map-box" id="runMapBox"></div>
+      <div class="sub" style="margin:-2px 0 12px">${new Date(r.start).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })} · ${hhmm(r.start)}</div>
+      <div class="stats"><div class="stat"><b>${fmtKm(r.distance)}</b><span>km</span></div><div class="stat"><b>${fmtRunTime(r.elapsed)}</b><span>tempo em movimento</span></div><div class="stat"><b>${fmtPace(r.avgPace)}</b><span>ritmo médio /km</span></div></div>
+      <div class="stats" style="margin-top:10px"><div class="stat"><b>${fmtPace(r.bestPace)}</b><span>melhor ritmo</span></div><div class="stat"><b>${r.avgSpeed.toFixed(1).replace('.', ',')}</b><span>km/h média</span></div><div class="stat"><b>${r.kcal}</b><span>kcal (estimadas)</span></div></div>
+      ${r.splits.length ? `<label class="f">Parciais por km</label><div class="card splits" style="padding:2px 16px">${r.splits.map(s => { const per = s.partial ? s.sec / ((s.km % 1) || 1) : s.sec; return `<div class="list-row"><div style="width:52px;font-weight:700">${s.partial ? String(s.km).replace('.', ',') : s.km} km</div><div class="grow"><i style="width:${Math.max(8, per / maxSplit * 100)}%"></i></div><b style="width:58px;text-align:right;font-variant-numeric:tabular-nums">${fmtPace(per)}</b></div>`; }).join('')}</div>` : ''}
+      <label class="f">Registro do GPS</label>
+      <div class="card" style="padding:0 16px">
+        <div class="list-row"><div class="grow">Pontos gravados</div><b>${r.points}</b></div>
+        <div class="list-row"><div class="grow">Maior intervalo sem sinal<div class="meta">Abaixo de 30 s indica gravação contínua, inclusive com a tela bloqueada</div></div><b style="color:${r.maxGap > 60 ? 'var(--danger)' : r.maxGap > 30 ? '#D99A1E' : 'var(--ok)'}">${r.maxGap} s</b></div>
+        <div class="list-row"><div class="grow">Gravado por</div><span class="meta" style="margin:0">${r.source === 'native' ? 'App do iPhone (segundo plano)' : 'Navegador'}</span></div>
+      </div>
+      <p class="meta" style="margin-top:10px">Calorias estimadas pela fórmula do ACSM com o seu peso (${S.profile?.weight ? fmtKg(S.profile.weight) : 70} kg). É uma estimativa.</p>
+      <button class="btn danger block press" data-run-del style="margin-top:18px">${ICON.trash} Apagar corrida</button>`,
+    onClose() { mapApi && mapApi.destroy(); },
+    async onMount(el) {
+      $('[data-run-del]', el).onclick = async () => {
+        if (!await ask('Apagar esta corrida e o percurso?', 'Apagar', true)) return;
+        S.runs = S.runs.filter(x => x.id !== id); save(true); RunDB.del(id).catch(() => {}); closeTopSheet(); render(); toast('Corrida apagada');
+      };
+      mapApi = makeMap($('#runMapBox', el), { interactive: true }); mapApi.end = true;
+      const pts = await RunDB.get(id).catch(() => []);
+      await mapApi.ready; mapApi.setPoints(pts); setTimeout(() => { mapApi.size(); mapApi.fit(); }, 380);
+    }
+  });
+}
+
+/* ---------- aba Corrida ---------- */
+function vCorrida() {
+  const runs = [...(S.runs || [])].reverse(), mm = todayStr().slice(0, 7), mRuns = runs.filter(r => r.date.startsWith(mm));
+  const km = mRuns.reduce((a, r) => a + r.distance, 0), sec = mRuns.reduce((a, r) => a + r.elapsed, 0);
+  const active = runActive();
+  const hero = active
+    ? `<div class="run-hero"><div class="k">${run.st.status === 'paused' ? 'Pausada' : 'Em andamento'}</div><div class="n">${fmtKm(run.st.distance || 0)} km · ${fmtRunTime(liveElapsed())}</div><div class="m">O GPS continua gravando.</div><button class="btn block press" data-act="run-open">${ICON.play} Abrir corrida</button></div>`
+    : run.st?.status === 'interrupted'
+    ? `<div class="run-hero" style="background:linear-gradient(160deg,#D99A1E,#b47d12)"><div class="k">Corrida interrompida</div><div class="n">${fmtKm(run.st.distance || 0)} km · ${fmtRunTime(run.st.elapsed || 0)}</div><div class="m">O app foi fechado durante a corrida. O que foi gravado está salvo.</div><div class="row" style="gap:8px"><button class="btn block press" data-act="run-recover-resume" style="color:#b47d12">Retomar</button><button class="btn block press" data-act="run-recover-finish" style="color:#b47d12">Finalizar e salvar</button></div></div>`
+    : `<div class="run-hero"><div class="k">${NATIVE ? 'GPS em segundo plano' : 'Corrida com GPS'}</div><div class="n">Pronto para correr?</div><div class="m">Percurso no mapa, distância, ritmo e calorias.${NATIVE ? ' Funciona com a tela bloqueada.' : ''}</div><button class="btn block press" data-act="run-start">${RUNI.run} Iniciar corrida</button></div>`;
+  const list = runs.map(r => `<button class="card run-item press" data-act="run-show" data-id="${r.id}"><div class="sk">${previewSvg(r.preview)}</div><div class="grow"><div class="title">${fmtKm(r.distance)} km</div><div class="meta">${parseYmd(r.date).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' })} · ${fmtRunTime(r.elapsed)} · ${fmtPace(r.avgPace)} /km</div></div>${ICON.chev}</button>`).join('');
+  return `<div class="row" style="margin-top:6px"><h1 class="grow">Corrida</h1></div>
+    <div class="sub">${NATIVE ? 'Rastreamento por GPS, inclusive com a tela bloqueada.' : 'Rastreamento por GPS. No navegador, mantenha a tela ligada.'}</div>
+    <div style="margin-top:18px">${hero}</div>
+    <h2>Neste mês</h2>
+    <div class="stats"><div class="stat"><b>${fmtKm(km * 1)}</b><span>km</span></div><div class="stat"><b>${mRuns.length}</b><span>${mRuns.length === 1 ? 'corrida' : 'corridas'}</span></div><div class="stat"><b>${fmtPace(km > 20 ? sec / (km / 1000) : 0)}</b><span>ritmo médio</span></div></div>
+    <h2>Histórico</h2>
+    ${list || `<div class="empty"><div style="color:var(--ok);display:grid;place-items:center;margin-bottom:8px">${RUNI.run.replace('width="22" height="22"', 'width="40" height="40"')}</div>Nenhuma corrida ainda.<br>Toque em <b>Iniciar corrida</b> para gravar a primeira.</div>`}`;
+}
+
+/* ---------- recuperação ao abrir o app ---------- */
+async function recoverRun() {
+  try {
+    const st = await Tracker.state(); if (!st || !st.id) return;
+    run.st = st; run.stAt = Date.now();
+    const saved = await RunDB.get(st.id).catch(() => []);
+    run.pts = saved; run.lastSeq = saved.length ? saved[saved.length - 1].i : 0;
+    await syncRunPoints();
+    if (st.status === 'finished') { // terminou mas não chegou a ser salva no histórico
+      if (!(S.runs || []).some(r => r.id === st.id)) { const pts = await RunDB.get(st.id); const sum = summarizeRun(pts, st);
+        S.runs = S.runs || []; S.runs.push({ id: st.id, date: ymd(new Date(st.startedAt || Date.now())), start: st.startedAt || Date.now(), end: Date.now(), source: Tracker.kind, synced: false, ...sum }); save(true); toast('Corrida recuperada e salva'); }
+      await Tracker.discard(st.id); run.st = null;
+    } else if (st.status === 'running' || st.status === 'paused') { run.mode = 'live'; openRunScreen('live'); }
+    else if (st.status === 'interrupted') { if (tab === 'corrida') render(); toast('Há uma corrida interrompida na aba Corrida'); }
+    updateRunMini();
+  } catch (e) { console.error(e); }
+}
+
+/* ---------- sincronização (fila pronta; nenhum servidor configurado) ----------
+   Para ligar: defina S.settings.syncUrl com um endpoint HTTPS que aceite POST JSON.
+   Sem URL, tudo continua salvo só no aparelho. */
+async function syncRuns() {
+  const url = S.settings.syncUrl; if (!url || !navigator.onLine) return;
+  for (const r of (S.runs || []).filter(x => !x.synced)) {
+    try { const pts = await RunDB.get(r.id);
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ run: r, points: pts }) });
+      if (res.ok) { r.synced = true; save(); } } catch { return; }
+  }
+}
+addEventListener('online', syncRuns);
+
+/* No app do iPhone, avisos usam notificações locais nativas (funcionam com o app fechado). */
+if (NATIVE && !('Notification' in window)) {
+  window.Notification = { permission: 'default', requestPermission: async () => { const p = await AthonNative.call('notify.request').catch(() => 'denied'); window.Notification.permission = p; return p; } };
+  AthonNative.call('notify.permission').then(p => { window.Notification.permission = p; }).catch(() => {});
+}
+// lembretes de água agendados no sistema quando o app sai da tela; cancelados ao voltar
+function scheduleWaterNative() {
+  if (!NATIVE) return;
+  const ids = [0, 1, 2, 3, 4, 5, 6, 7].map(i => 'water-' + i);
+  AthonNative.call('notify.cancel', { ids });
+  const W = S.water; if (!W.enabled || waterToday() >= goalMl() || Notification.permission !== 'granted') return;
+  let t = Math.max(Date.now() + 60000, nextWaterAt()); const until = Date.now() + 18 * 3600e3;
+  for (let i = 0; i < 8 && t < until; i++) {
+    if (inQuiet(new Date(t))) { const n = new Date(t); n.setHours(0, toMin(W.quietEnd), 0, 0); if (n.getTime() <= t) n.setDate(n.getDate() + 1); t = n.getTime(); }
+    AthonNative.call('notify.schedule', { id: ids[i], title: 'Hora de beber água 💧', body: `Meta de hoje: ${fmtL(goalMl())} L`, at: t });
+    t += W.interval * 60000;
+  }
+}
+document.addEventListener('visibilitychange', () => { if (!NATIVE) return; if (document.hidden) scheduleWaterNative(); else AthonNative.call('notify.cancel', { ids: [0, 1, 2, 3, 4, 5, 6, 7].map(i => 'water-' + i) }); });
 
 /* ============ PDF (gerado no próprio aparelho, funciona offline) ============ */
 // larguras reais da Helvetica (caracteres 32–126), para alinhar e quebrar texto com precisão
@@ -1789,6 +2382,39 @@ function buildPdf() {
     y = Math.min(y - 50, yy + 4) - 10; hline(M, W - M, y); y -= 16;
   });
 
+  const RR = [...(S.runs || [])].sort((a, b) => b.start - a.start);
+  if (RR.length) {
+    const GREEN = [0.118, 0.62, 0.416], GBG = [0.914, 0.965, 0.937];
+    const tkm = RR.reduce((a, r) => a + r.distance, 0), tsec = RR.reduce((a, r) => a + r.elapsed, 0), bestP = Math.min(...RR.map(r => r.bestPace || Infinity));
+    section('Corridas', `${RR.length} ${RR.length === 1 ? 'corrida' : 'corridas'} · ${fmtKm(tkm)} km`);
+    need(130);
+    const cb = (CW - 30) / 4;
+    [[fmtKm(tkm) + ' km', 'distância total'], [fmtRunTime(tsec), 'tempo correndo'], [fmtPace(tkm > 20 ? tsec / (tkm / 1000) : 0) + ' /km', 'ritmo médio'], [isFinite(bestP) ? fmtPace(bestP) + ' /km' : '--', 'melhor ritmo']].forEach(([v, l], i) => {
+      const x = M + i * (cb + 10); rr(x, y - 52, cb, 52, 10, GBG); text(x + 12, y - 25, fit(v, 15, cb - 20, true), 15, true, GREEN); text(x + 12, y - 41, l, 8.5, false, MUTED); });
+    y -= 68;
+    RR.forEach(r => {
+      need(68);
+      rr(M, y - 60, CW, 60, 10, ZEBRA);
+      const bx = M + 6, by = y - 56, bs = 52;
+      rr(bx, by, bs, bs, 8, WHITE);
+      if (r.preview && r.preview.length > 1) {
+        let o = `${col(GREEN, 'RG')} 1.6 w 1 J 1 j `;
+        r.preview.forEach((p, i) => { o += `${f2(bx + 6 + p[0] / 100 * (bs - 12))} ${f2(by + bs - 6 - p[1] / 100 * (bs - 12))} ${i && r.preview[i - 1][2] === p[2] ? 'l' : 'm'} `; });
+        c.push(o + 'S');
+        const a = r.preview[0], z = r.preview[r.preview.length - 1];
+        rr(bx + 6 + a[0] / 100 * (bs - 12) - 2.5, by + bs - 6 - a[1] / 100 * (bs - 12) - 2.5, 5, 5, 2.5, GREEN);
+        rr(bx + 6 + z[0] / 100 * (bs - 12) - 2.5, by + bs - 6 - z[1] / 100 * (bs - 12) - 2.5, 5, 5, 2.5, BAD);
+      }
+      const tx0 = bx + bs + 14;
+      text(tx0, y - 25, `${fmtKm(r.distance)} km`, 13.5, true, INK);
+      text(tx0, y - 40, `${DOW_L[parseYmd(r.date).getDay()]}, ${dateBR(r.date)} às ${hhmm(r.start)}`, 8.5, false, MUTED);
+      [['tempo', fmtRunTime(r.elapsed)], ['ritmo médio', fmtPace(r.avgPace) + ' /km'], ['melhor ritmo', fmtPace(r.bestPace)], ['kcal', String(r.kcal)]].forEach(([l, v], i) => {
+        const x = M + 238 + i * 72; text(x, y - 25, v, 10.5, true, i === 1 ? GREEN : INK); text(x, y - 40, l, 8, false, MUTED); });
+      y -= 68;
+    });
+    y -= 12;
+  }
+
   const sl = [...S.sportLogs].sort((a, b) => b.date.localeCompare(a.date));
   if (sl.length) {
     section('Esportes praticados', `${sl.length} ${sl.length === 1 ? 'sessão' : 'sessões'}`);
@@ -1837,6 +2463,11 @@ document.addEventListener('click', e => {
     case 'toggle-sport': toggleSport(id, b.dataset.date); break;
     case 'progress': showProgress(id); break;
     case 'water': haptic(8); openWater(); break;
+    case 'run-start': haptic(10); startRunFlow(); break;
+    case 'run-open': haptic(8); openRunScreen('live'); break;
+    case 'run-show': haptic(8); showRun(id); break;
+    case 'run-recover-resume': Tracker.resume().then(st => { run.st = st; run.stAt = Date.now(); run.mode = 'live'; openRunScreen('live'); }); break;
+    case 'run-recover-finish': finishRun(); break;
     case 'drink': addWater(+b.dataset.ml); break;
     case 'drink-undo': undoWater(); break;
     case 'day': haptic(8); showDay(b.dataset.day); break;
@@ -1863,7 +2494,7 @@ const h0 = location.hash.slice(1); if (TABS.includes(h0)) tab = h0;
 if (h0 === 'beber') setTimeout(() => addWater(S.water.cup), 400);
 addEventListener('hashchange', () => { const t = location.hash.slice(1); if (TABS.includes(t) && t !== tab) go(t); });
 go(tab);
-const afterBoot = () => { if (S.active) setTimeout(openSession, 200); else updateMini(); };
+const afterBoot = () => { if (S.active) setTimeout(openSession, 200); else updateMini(); recoverRun(); };
 let booted = false;
 const boot = () => { if (booted) return; booted = true; hideSplash(); if (!S.profile?.name) startOnboarding(afterBoot); else afterBoot(); };
 $('#spTag').textContent = firstName() ? greetText() : 'Seu diário de treino';
@@ -1883,6 +2514,7 @@ function showUpdate(w) { waitingSW = w; $('#upd').classList.add('on'); haptic([1
 $('#updBtn').onclick = () => { haptic(12); save(true); if (waitingSW) waitingSW.postMessage('SKIP_WAITING'); else location.reload(); };
 $('#updX').onclick = () => $('#upd').classList.remove('on');
 async function checkUpdate() {
+  if (NATIVE) { toast(`App do iPhone v${APP_VERSION}: atualize instalando a nova versão`); return; }
   if (!swReg) { toast('Atualizações automáticas funcionam no app instalado'); return; }
   toast('Procurando atualizações…');
   try { await swReg.update(); } catch {}
