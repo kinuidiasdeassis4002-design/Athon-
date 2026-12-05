@@ -416,6 +416,16 @@ label.f{display:block;font-size:12px;font-weight:650;color:var(--muted);text-tra
 .me-dot{width:18px;height:18px;border-radius:50%;background:#2B86CF;border:3px solid #fff;box-shadow:0 0 0 6px rgba(43,134,207,.25),0 2px 6px rgba(0,0,0,.3)}
 .pin{width:16px;height:16px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .pin.a{background:var(--ok)}.pin.b{background:var(--danger)}
+
+/* modo bolso: tela preta e travada, mas acesa, para o GPS do PWA seguir gravando */
+#pocket{position:fixed;inset:0;z-index:150;background:#000;color:#3b414d;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none}
+#pocket .pk-d{font-size:92px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
+#pocket .pk-l{font-size:16px;font-weight:700;margin:4px 0 20px}
+#pocket .pk-t{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+#pocket .pk-h{position:absolute;bottom:calc(52px + var(--safe-b));font-size:13px;line-height:1.5;text-align:center;padding:0 34px}
+#pocket .pk-bar{position:absolute;bottom:calc(30px + var(--safe-b));width:140px;height:3px;background:#15181f;border-radius:3px;overflow:hidden}
+#pocket .pk-bar i{display:block;height:100%;width:0;background:#59606e}
+#pocket.ing .pk-bar i{width:100%;transition:width 2s linear}
 </style>
 </head>
 <body>
@@ -1196,7 +1206,7 @@ function openTimer() {
 
 /* ============ Ajustes ============ */
 let deferredInstall, eggN = 0, eggT = 0;
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.6.1';
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
 function openSettings() {
   const st = S.settings;
@@ -1665,12 +1675,33 @@ class RunEngine {
       if (ok) { const v = f.spd != null && f.spd >= 0 ? f.spd : d / dt; this.speed = this.speed ? this.speed * 0.6 + v * 0.4 : v; }
     }
     if (!ok) return null;
+    const gap = this.last && f.t - this.last.t > 20000 ? 1 : 0;
     this.distance += d; this.seq++;
     this.last = { lat: f.lat, lon: f.lon, t: f.t, acc: f.acc };
-    return { run: this.id, i: this.seq, s: this.segment, lat: f.lat, lon: f.lon, t: f.t, acc: r1(f.acc), alt: f.alt != null ? r1(f.alt) : null, spd: f.spd != null && f.spd >= 0 ? Math.round(f.spd * 100) / 100 : null, d: r1(this.distance) };
+    return { run: this.id, i: this.seq, s: this.segment, lat: f.lat, lon: f.lon, t: f.t, acc: r1(f.acc), alt: f.alt != null ? r1(f.alt) : null, spd: f.spd != null && f.spd >= 0 ? Math.round(f.spd * 100) / 100 : null, d: r1(this.distance), g: gap };
   }
   state() { return { id: this.id, status: this.status, startedAt: this.startedAt, elapsed: this.elapsed(), distance: this.distance, seq: this.seq, segment: this.segment, maxGap: this.maxGap, curPace: this.curPace(), lastFix: this.lastFix, source: 'web' }; }
 }
+
+/* ---------- manter a tela acesa ---------- */
+const Awake = (() => {
+  let lock = null, vid = null, want = false;
+  const video = () => {
+    if (vid) return vid;
+    vid = document.createElement('video'); vid.src = 'vendor/nosleep.mp4'; vid.muted = true; vid.loop = true;
+    vid.setAttribute('playsinline', ''); vid.setAttribute('muted', '');
+    vid.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none';
+    document.body.append(vid); return vid;
+  };
+  const on = async () => {
+    want = true;
+    try { if (!lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener?.('release', () => { lock = null; }); } } catch { lock = null; }
+    if (!lock) { try { await video().play(); } catch {} }
+  };
+  const off = () => { want = false; try { lock && lock.release(); } catch {} lock = null; if (vid) vid.pause(); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && want) on(); });
+  return { on, off };
+})();
 
 /* ---------- fonte: navegador ---------- */
 const WebTracker = (() => {
@@ -1683,7 +1714,13 @@ const WebTracker = (() => {
     if (s && s.id) { eng = new RunEngine(s); if (s.status === 'running' || s.status === 'paused') { eng.activeBase = s.savedElapsed || s.activeBase; eng.status = 'interrupted'; eng.last = null; }
       RunDB.get(s.id).then(p => { buf = p; }).catch(() => {}); }
   } catch {}
-  const wakeOn = async () => { try { wake = await navigator.wakeLock?.request('screen'); } catch {} };
+  const wakeOn = () => Awake.on();
+  let hiddenAt = 0; // tela bloqueada / outro app: o iPhone suspende o GPS do PWA
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (eng.status === 'running') hiddenAt = Date.now(); return; }
+    if (hiddenAt && eng.status === 'running') { const sec = (Date.now() - hiddenAt) / 1000; if (sec > 20) toast(`App fora da tela por ${fmtRunTime(sec)}: o trecho será ligado em linha reta`); }
+    hiddenAt = 0;
+  });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && watch != null) wakeOn(); });
   const begin = () => {
     if (watch != null || !navigator.geolocation) return;
@@ -1696,7 +1733,7 @@ const WebTracker = (() => {
     }, err => emit('run.error', { code: err.code, message: err.message }), { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
     wakeOn();
   };
-  const end = () => { if (watch != null) navigator.geolocation.clearWatch(watch); watch = null; try { wake?.release(); } catch {} wake = null; };
+  const end = () => { if (watch != null) navigator.geolocation.clearWatch(watch); watch = null; Awake.off(); };
   const st = () => eng.state();
   return {
     kind: 'web',
@@ -1768,8 +1805,9 @@ function summarizeRun(pts, st) {
   }
   // miniatura do percurso (0–100, mantendo a proporção) para lista e PDF
   const preview = routePreview(pts);
+  let estN = 0, estM = 0; pts.forEach((p, i) => { if (p.g && i) { estN++; estM += Math.max(0, p.d - pts[i - 1].d); } });
   return { distance: r1(dist), elapsed: Math.round(dur), avgPace: dist > 20 ? dur / (dist / 1000) : 0, bestPace: best, avgSpeed: dur ? dist / dur * 3.6 : 0, maxSpeed: maxSpd * 3.6,
-    kcal: Math.round(kcal), splits, preview, points: pts.length, maxGap: Math.round(st.maxGap || 0) };
+    kcal: Math.round(kcal), splits, preview, points: pts.length, maxGap: Math.round(st.maxGap || 0), estN, estM: Math.round(estM) };
 }
 function routePreview(pts, n = 70) {
   if (pts.length < 2) return [];
@@ -1816,14 +1854,22 @@ function makeMap(box, { interactive = true } = {}) {
   api.redraw = () => {
     if (!api.map) return drawFb();
     api.layers.forEach(l => l.remove()); api.layers = [];
-    api.segs.forEach(s => { if (s.length > 1) api.layers.push(api.L.polyline(s.map(p => [p[0], p[1]]), { color: color(), weight: 5, opacity: .9, lineCap: 'round', lineJoin: 'round' }).addTo(api.map)); });
+    const solid = { color: color(), weight: 5, opacity: .9, lineCap: 'round', lineJoin: 'round' }, dash = { color: color(), weight: 4, opacity: .65, dashArray: '2 9', lineCap: 'round' };
+    api.segs.forEach(s => {
+      let runPts = [s[0]];
+      for (let i = 1; i < s.length; i++) {
+        if (s[i][3]) { if (runPts.length > 1) api.layers.push(api.L.polyline(runPts.map(p => [p[0], p[1]]), solid).addTo(api.map)); api.layers.push(api.L.polyline([[s[i - 1][0], s[i - 1][1]], [s[i][0], s[i][1]]], dash).addTo(api.map)); runPts = [s[i]]; }
+        else runPts.push(s[i]);
+      }
+      if (runPts.length > 1) api.layers.push(api.L.polyline(runPts.map(p => [p[0], p[1]]), solid).addTo(api.map));
+    });
     const all = api.segs.flat();
     if (all.length) api.layers.push(api.L.marker([all[0][0], all[0][1]], { icon: icon('pin a'), interactive: false }).addTo(api.map));
     if (api.end && all.length) api.layers.push(api.L.marker([all[all.length - 1][0], all[all.length - 1][1]], { icon: icon('pin b'), interactive: false }).addTo(api.map));
     if (api.me) { api.layers.push(api.L.circle([api.me.lat, api.me.lon], { radius: api.me.acc || 10, color: '#2B86CF', weight: 1, fillOpacity: .12, interactive: false }).addTo(api.map)); api.layers.push(api.L.marker([api.me.lat, api.me.lon], { icon: icon('me-dot'), interactive: false }).addTo(api.map)); }
   };
-  api.setPoints = pts => { api.segs = []; let cur = null, last = null; pts.forEach(p => { if (!cur || p.s !== last) { cur = []; api.segs.push(cur); } cur.push([p.lat, p.lon, p.s]); last = p.s; }); api.redraw(); };
-  api.addPoint = p => { const seg = api.segs[api.segs.length - 1]; if (!seg || seg[seg.length - 1][2] !== p.s) api.segs.push([[p.lat, p.lon, p.s]]); else seg.push([p.lat, p.lon, p.s]); api.redraw(); };
+  api.setPoints = pts => { api.segs = []; let cur = null, last = null; pts.forEach(p => { if (!cur || p.s !== last) { cur = []; api.segs.push(cur); } cur.push([p.lat, p.lon, p.s, p.g ? 1 : 0]); last = p.s; }); api.redraw(); };
+  api.addPoint = p => { const seg = api.segs[api.segs.length - 1]; if (!seg || seg[seg.length - 1][2] !== p.s) api.segs.push([[p.lat, p.lon, p.s, 0]]); else seg.push([p.lat, p.lon, p.s, p.g ? 1 : 0]); api.redraw(); };
   api.setMe = f => { api.me = f; api.redraw(); if (api.map && api.follow && f) api.map.setView([f.lat, f.lon], Math.max(api.map.getZoom(), 16), { animate: true }); };
   api.fit = () => { const all = api.segs.flat(); if (!api.map || !all.length) return; if (all.length === 1) api.map.setView([all[0][0], all[0][1]], 16); else api.map.fitBounds(api.L.latLngBounds(all.map(p => [p[0], p[1]])), { padding: [28, 28] }); };
   api.recenter = () => { api.follow = true; if (api.me && api.map) api.map.setView([api.me.lat, api.me.lon], 17); else api.fit(); };
@@ -1837,6 +1883,7 @@ const RUNI = {
   run: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14.5" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v5M6.5 11.5l2.5-3 4 1 2.5 3.5 3 1M11 15l-1-5.5"/></svg>',
   pause: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
   stop: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+  moon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
   target: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
 };
 const run = { st: null, stAt: 0, map: null, pts: [], lastSeq: 0, fix: null, mode: 'idle', syncing: null, tick: null };
@@ -1886,10 +1933,10 @@ function paintRun() {
   const stEl = $('#rsStatus'); if (stEl && run.mode === 'live') {
     const p = st.status === 'paused';
     stEl.className = 'rs-status' + (p ? ' paused' : '');
-    stEl.innerHTML = `<i></i>${p ? 'Pausada · segure Finalizar para encerrar' : NATIVE ? 'Gravando · pode bloquear a tela ou usar outros apps' : 'Gravando · mantenha esta tela aberta'}`;
+    stEl.innerHTML = `<i></i>${p ? 'Pausada · segure Finalizar para encerrar' : NATIVE ? 'Gravando · pode bloquear a tela ou usar outros apps' : 'Gravando · não bloqueie a tela: use o Bolso'}`;
     const c = $('#rsCtrl'); if (c && c.dataset.st !== st.status) { c.dataset.st = st.status; c.innerHTML = p
       ? `<button class="btn go press" data-r="resume">${ICON.play} Retomar</button><button class="btn danger hold press" data-r="finish">${RUNI.stop} Finalizar</button>`
-      : `<button class="btn primary press" data-r="pause">${RUNI.pause} Pausar</button>`; }
+      : `<button class="btn primary press" data-r="pause">${RUNI.pause} Pausar</button>${NATIVE ? '' : `<button class="btn ghost press" data-r="pocket" style="flex:.75">${RUNI.moon} Bolso</button>`}`; }
   }
 }
 function updateRunMini() {
@@ -1912,7 +1959,7 @@ function openRunScreen(mode) {
       <div class="rs-grid"><div><b id="rsTime">00:00</b><span>tempo</span></div><div><b id="rsCur">--:--</b><span>ritmo atual</span></div><div><b id="rsAvg">--:--</b><span>ritmo médio</span></div>
         <div><b id="rsSpd">0,0</b><span>km/h</span></div><div><b id="rsKcal">0</b><span>kcal</span></div><div><b>${S.profile?.weight ? fmtKg(S.profile.weight) : '70'}</b><span>kg (calorias)</span></div></div>
       ${prep ? `<button class="btn go block press" id="rsGo" data-r="go" style="height:58px;font-size:17px;border-radius:18px">Começar</button>
-        <div class="mode-note">${NATIVE ? '<b>GPS em segundo plano ativo.</b> Depois de começar, pode bloquear a tela, guardar o celular no bolso ou usar outros apps.' : '<b>Modo navegador:</b> o iPhone pausa o GPS quando a tela bloqueia. Mantenha esta tela aberta, ou use o app Athon instalado pelo guia do iPhone.'}</div>`
+        <div class="mode-note">${NATIVE ? '<b>GPS em segundo plano ativo.</b> Depois de começar, pode bloquear a tela, guardar o celular no bolso ou usar outros apps.' : '<b>No iPhone, o GPS de apps da web para quando a tela bloqueia.</b> Para correr com o celular no bolso, toque em <b>Bolso</b> depois de começar: a tela fica preta e travada, e o GPS continua. Se bloquear mesmo assim, o Athon liga o trecho em linha reta quando você voltar.'}</div>`
       : `<div class="rs-status" id="rsStatus"><i></i>Gravando</div><div class="rs-ctrl" id="rsCtrl"></div>`}
     </div>`;
   requestAnimationFrame(() => scr.classList.add('on'));
@@ -1937,7 +1984,8 @@ document.addEventListener('click', async e => {
   const a = b.dataset.r;
   if (a === 'cancel' || a === 'min') { haptic(8); history.back(); }
   else if (a === 'center') { haptic(8); run.map && run.map.recenter(); }
-  else if (a === 'go') { haptic(12); beginRun(); }
+  else if (a === 'go') { haptic(12); if (!NATIVE) Awake.on(); beginRun(); }
+  else if (a === 'pocket') pocketMode();
   else if (a === 'pause') { haptic([15, 40, 15]); run.st = await Tracker.pause(); run.stAt = Date.now(); paintRun(); }
   else if (a === 'resume') { haptic([15, 40, 15]); run.st = await Tracker.resume(); run.stAt = Date.now(); paintRun(); }
 });
@@ -1948,6 +1996,21 @@ document.addEventListener('click', async e => {
   document.addEventListener('pointerdown', down); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
 })();
 
+function pocketMode() {
+  haptic(10); Awake.on();
+  const el = document.createElement('div'); el.id = 'pocket'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Modo bolso');
+  el.innerHTML = `<div class="pk-d" id="pkD">0,00</div><div class="pk-l">km</div><div class="pk-t" id="pkT">00:00</div>
+    <div class="pk-h">Tela travada contra toques e o GPS gravando.<br>Não bloqueie o iPhone. Segure em qualquer lugar por 2 s para voltar.</div><div class="pk-bar"><i></i></div>`;
+  document.body.append(el);
+  const upd = () => { $('#pkD', el).textContent = fmtKm(run.st?.distance || 0); $('#pkT', el).textContent = fmtRunTime(liveElapsed()); };
+  upd(); const iv = setInterval(upd, 1000);
+  let t = null;
+  const up = () => { clearTimeout(t); t = null; el.classList.remove('ing'); };
+  el.addEventListener('pointerdown', e => { e.preventDefault(); el.classList.add('ing'); t = setTimeout(() => { clearInterval(iv); el.remove(); haptic([20, 40, 20]); paintRun(); }, 2000); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, up));
+  el.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
 async function startRunFlow() {
   if (runActive()) { openRunScreen('live'); return; }
   let p = await Tracker.perm().catch(() => 'prompt');
@@ -1967,11 +2030,12 @@ function locationExplainer() {
       body: `<div style="text-align:center;color:var(--ok);margin:4px 0 10px">${RUNI.run.replace('width="22" height="22"', 'width="44" height="44" style="margin:0 auto"')}</div>
         <p class="t" style="margin:0 0 12px;line-height:1.55">O Athon usa a localização <b>só enquanto você estiver numa corrida que você mesmo iniciou</b>, para desenhar o percurso e medir distância, tempo e ritmo.</p>
         <div class="card" style="padding:4px 16px">
-          <div class="list-row"><div class="grow"><b>Com a tela bloqueada</b><div class="meta">No app do iPhone, o GPS continua durante a corrida, mesmo no bolso ou usando outros apps. O iPhone mostra um aviso azul no topo enquanto isso acontece.</div></div></div>
+          ${NATIVE ? '<div class="list-row"><div class="grow"><b>Com a tela bloqueada</b><div class="meta">O GPS continua durante a corrida, mesmo no bolso ou usando outros apps. O iPhone mostra um aviso azul no topo enquanto isso acontece.</div></div></div>'
+            : '<div class="list-row"><div class="grow"><b>Mantenha o Athon aberto</b><div class="meta">No iPhone, apps da web não podem usar o GPS com a tela bloqueada. Para correr com o celular no bolso, use o <b>Modo bolso</b>: tela preta, travada contra toques, e o GPS gravando.</div></div></div>'}
           <div class="list-row"><div class="grow"><b>Nada sai do aparelho</b><div class="meta">O percurso fica salvo só no seu celular. Nenhum dado é enviado a servidores.</div></div></div>
           <div class="list-row"><div class="grow"><b>Você controla</b><div class="meta">Ao pausar ou finalizar, a gravação para. Fora das corridas, o Athon não acessa sua localização.</div></div></div>
         </div>
-        <p class="meta" style="margin-top:12px">Na próxima tela, escolha <b>“Permitir Durante o Uso”</b>. Não é preciso “Sempre”.</p>`,
+        <p class="meta" style="margin-top:12px">${NATIVE ? 'Na próxima tela, escolha <b>“Permitir Durante o Uso”</b>. Não é preciso “Sempre”.' : 'Na próxima tela, toque em <b>Permitir</b>. Se o iPhone perguntar de novo, deixe a <b>Localização Precisa</b> ligada.'}</p>`,
       foot: `<button class="btn ghost press grow" data-close>Agora não</button><button class="btn go press grow" data-ok>Continuar</button>`,
       onClose() { if (!decided) res(false); },
       onMount(el) { $('[data-ok]', el).onclick = () => { decided = true; res(true); closeTopSheet(); }; $('.sh-foot [data-close]', el).onclick = () => closeTopSheet(); } });
@@ -2032,8 +2096,9 @@ async function showRun(id, fresh) {
       <label class="f">Registro do GPS</label>
       <div class="card" style="padding:0 16px">
         <div class="list-row"><div class="grow">Pontos gravados</div><b>${r.points}</b></div>
-        <div class="list-row"><div class="grow">Maior intervalo sem sinal<div class="meta">Abaixo de 30 s indica gravação contínua, inclusive com a tela bloqueada</div></div><b style="color:${r.maxGap > 60 ? 'var(--danger)' : r.maxGap > 30 ? '#D99A1E' : 'var(--ok)'}">${r.maxGap} s</b></div>
-        <div class="list-row"><div class="grow">Gravado por</div><span class="meta" style="margin:0">${r.source === 'native' ? 'App do iPhone (segundo plano)' : 'Navegador'}</span></div>
+        <div class="list-row"><div class="grow">Maior intervalo sem sinal<div class="meta">Abaixo de 30 s indica gravação contínua</div></div><b style="color:${r.maxGap > 60 ? 'var(--danger)' : r.maxGap > 30 ? '#D99A1E' : 'var(--ok)'}">${r.maxGap} s</b></div>
+        <div class="list-row"><div class="grow">Gravado por</div><span class="meta" style="margin:0">${r.source === 'native' ? 'App do iPhone (segundo plano)' : 'App Athon (web)'}</span></div>
+        ${r.estN ? `<div class="list-row"><div class="grow">Trechos estimados<div class="meta">Tela bloqueada ou outro app aberto: ligados em linha reta (tracejado no mapa)</div></div><b>${r.estN} · ${fmtKm(r.estM)} km</b></div>` : ''}
       </div>
       <p class="meta" style="margin-top:10px">Calorias estimadas pela fórmula do ACSM com o seu peso (${S.profile?.weight ? fmtKg(S.profile.weight) : 70} kg). É uma estimativa.</p>
       <button class="btn danger block press" data-run-del style="margin-top:18px">${ICON.trash} Apagar corrida</button>`,
@@ -2062,7 +2127,7 @@ function vCorrida() {
     : `<div class="run-hero"><div class="k">${NATIVE ? 'GPS em segundo plano' : 'Corrida com GPS'}</div><div class="n">Pronto para correr?</div><div class="m">Percurso no mapa, distância, ritmo e calorias.${NATIVE ? ' Funciona com a tela bloqueada.' : ''}</div><button class="btn block press" data-act="run-start">${RUNI.run} Iniciar corrida</button></div>`;
   const list = runs.map(r => `<button class="card run-item press" data-act="run-show" data-id="${r.id}"><div class="sk">${previewSvg(r.preview)}</div><div class="grow"><div class="title">${fmtKm(r.distance)} km</div><div class="meta">${parseYmd(r.date).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' })} · ${fmtRunTime(r.elapsed)} · ${fmtPace(r.avgPace)} /km</div></div>${ICON.chev}</button>`).join('');
   return `<div class="row" style="margin-top:6px"><h1 class="grow">Corrida</h1></div>
-    <div class="sub">${NATIVE ? 'Rastreamento por GPS, inclusive com a tela bloqueada.' : 'Rastreamento por GPS. No navegador, mantenha a tela ligada.'}</div>
+    <div class="sub">${NATIVE ? 'Rastreamento por GPS, inclusive com a tela bloqueada.' : 'Rastreamento por GPS. Com o celular no bolso, use o Modo bolso durante a corrida.'}</div>
     <div style="margin-top:18px">${hero}</div>
     <h2>Neste mês</h2>
     <div class="stats"><div class="stat"><b>${fmtKm(km * 1)}</b><span>km</span></div><div class="stat"><b>${mRuns.length}</b><span>${mRuns.length === 1 ? 'corrida' : 'corridas'}</span></div><div class="stat"><b>${fmtPace(km > 20 ? sec / (km / 1000) : 0)}</b><span>ritmo médio</span></div></div>
