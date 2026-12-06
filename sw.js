@@ -1,5 +1,5 @@
 /* Athon service worker — offline-first */
-const CACHE = 'athon-v1.6.1'; // troque a versão a cada atualização publicada
+const CACHE = 'athon-v1.7.0'; // troque a versão a cada atualização publicada
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-any.svg', './icons/logo.svg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png',
   './vendor/leaflet/leaflet.js', './vendor/leaflet/leaflet.css', './vendor/nosleep.mp4'];
@@ -25,10 +25,10 @@ self.addEventListener('fetch', e => {
 // Tocar na notificação traz o app para frente; o botão "+ ml" registra o copo de água
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const drink = e.action === 'drink';
+  const drink = e.action === 'drink', act = e.notification.data && e.notification.data.act;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-    for (const c of list) { c.postMessage(drink ? { type: 'water-add' } : 'focus-rest'); if ('focus' in c) return c.focus(); }
-    return self.clients.openWindow(drink ? './#beber' : './');
+    for (const c of list) { c.postMessage(drink ? { type: 'water-add' } : act ? { type: 'note', act } : 'focus-rest'); if ('focus' in c) return c.focus(); }
+    return self.clients.openWindow(drink ? './#beber' : act === 'corrida' ? './#corrida' : './#hoje');
   }));
 });
 
