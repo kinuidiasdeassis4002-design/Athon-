@@ -1,5 +1,5 @@
 /* Athon service worker — offline-first */
-const CACHE = 'athon-v1.7.0'; // troque a versão a cada atualização publicada
+const CACHE = 'athon-v1.8.0'; // troque a versão a cada atualização publicada
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-any.svg', './icons/logo.svg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png',
   './vendor/leaflet/leaflet.js', './vendor/leaflet/leaflet.css', './vendor/nosleep.mp4'];
@@ -30,6 +30,17 @@ self.addEventListener('notificationclick', e => {
     for (const c of list) { c.postMessage(drink ? { type: 'water-add' } : act ? { type: 'note', act } : 'focus-rest'); if ('focus' in c) return c.focus(); }
     return self.clients.openWindow(drink ? './#beber' : act === 'corrida' ? './#corrida' : './#hoje');
   }));
+});
+
+// Avisos enviados pelo servidor (Web Push): chegam mesmo com o app fechado
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : '' }; }
+  const title = d.title || 'Athon';
+  e.waitUntil((async () => {
+    const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    list.forEach(c => c.postMessage({ type: 'pushed', key: d.key, title, body: d.body, act: d.act }));
+    await self.registration.showNotification(title, { body: d.body || '', icon: './icons/icon-192.png', badge: './icons/icon-192.png', tag: d.tag || 'athon', renotify: true, data: { act: d.act, key: d.key } });
+  })());
 });
 
 // O botão "Atualizar" do app pede para a nova versão assumir

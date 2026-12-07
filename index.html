@@ -529,6 +529,31 @@ textarea.input.ta{height:auto;padding:12px 14px;line-height:1.45;resize:vertical
 #tip{position:fixed;z-index:170;max-width:260px;background:var(--text);color:var(--bg);font-size:12.5px;font-weight:600;line-height:1.4;padding:8px 11px;border-radius:10px;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
 #tip.on{opacity:1;transform:none}
 .ntime{width:120px;height:38px;font-size:15px;padding:0 10px}
+
+/* nutrição */
+.tick.on.n{background:var(--c-run);border-color:var(--c-run)}
+.nutri{padding:14px 14px 12px}
+.meal{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.meal-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left}
+.meal-t{font-weight:750;font-variant-numeric:tabular-nums;font-size:14px;width:44px;flex:none;color:var(--navy)}
+.meal-n{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:650;font-size:15px}
+.meal-f{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.meal.done .meal-n,.meal.done .meal-t{opacity:.55}.meal.done .meal-n{text-decoration:line-through;text-decoration-color:var(--muted)}
+.meal.next{background:linear-gradient(90deg,var(--tint),transparent 70%);margin:0 -14px;padding:8px 14px;border-radius:0}
+.nchip{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--c-mus) 14%,transparent);color:var(--c-mus);margin-left:2px}
+.nchip.pos{background:color-mix(in srgb,var(--c-run) 15%,transparent);color:var(--c-run)}.nchip.off{opacity:.5}
+.extras{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 2px;border-top:1px solid var(--line)}
+.extra{font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--bg);border:1px dashed var(--line);color:var(--text)}
+.extra span{color:var(--c-esp);font-weight:800;margin-right:4px}.extra em{font-style:normal;color:var(--muted);margin-left:4px}
+.nbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.wbtn.nb{background:var(--bg);color:var(--text);border:1px solid var(--line);font-size:13.5px}
+.nutri-empty{padding:18px}
+.nseg button{font-size:12px}
+.food{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:8px}
+.food .input{background:var(--surface);height:44px}
+.shop.done .grow{opacity:.5;text-decoration:line-through}
+.shop .tick{width:34px;height:34px}
+.push-card{border-color:color-mix(in srgb,var(--navy) 30%,var(--line))}
 </style>
 </head>
 <body>
@@ -611,11 +636,13 @@ S.settings = Object.assign(defaults().settings, S.settings);
 S.water = Object.assign(defaults().water, S.water); S.water.logs = S.water.logs || {};
 S.runs = Array.isArray(S.runs) ? S.runs : [];
 S.customEx = Array.isArray(S.customEx) ? S.customEx : []; S.favEx = Array.isArray(S.favEx) ? S.favEx : [];
+S.nutrition = nutriMerge(S.nutrition);
 let saveT;
 function save(now) {
   clearTimeout(saveT);
   const w = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Não consegui salvar: armazenamento cheio'); } };
   now ? w() : (saveT = setTimeout(w, 150));
+  try { queuePushSync(); } catch {}
 }
 addEventListener('pagehide', () => save(true));
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(true); });
@@ -814,7 +841,7 @@ function vHoje() {
   return `<div class="sub">${now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
   <h1 id="greet">${greet}</h1>
   <div class="week">${week}</div>
-  <h2>Hoje</h2>${hero}${sportsHtml}${waterCard()}
+  <h2>Hoje</h2>${hero}${sportsHtml}${waterCard()}${nutriCard()}
   ${dashboardHtml()}`;
 }
 
@@ -1039,6 +1066,7 @@ function showDay(ds) {
     const rs = runsOn(ds).map(r => `<button class="card run-item press" data-act="run-show" data-id="${r.id}" style="margin-top:8px"><div class="sk">${previewSvg(r.preview)}</div><div class="grow"><div class="title">Corrida · ${fmtKm(r.distance)} km</div><div class="meta">${fmtRunTime(r.elapsed)} · ${fmtPace(r.avgPace)} /km · ${r.kcal} kcal</div></div>${ICON.chev}</button>`).join('');
     return `${w || `<div class="empty" style="padding:18px">Nenhum treino de musculação registrado.${planned ? `<br>Planejado: <b>${planned}</b>` : ''}</div>`}
       ${rs ? `<label class="f">Corridas</label>${rs}` : ''}
+      ${S.nutrition.meals.length && nutriDay(ds).planned ? `<label class="f">Nutrição</label><div class="card row"><div class="grow" style="font-weight:600">${nutriDay(ds).done} de ${nutriDay(ds).planned} refeições feitas</div><div class="meta" style="margin:0">${extrasOn(ds).length} ${extrasOn(ds).length === 1 ? 'extra' : 'extras'}</div></div>` : ''}
       ${S.sports.length ? `<label class="f">Esportes neste dia</label><div class="card" style="padding:4px 16px">${sp}</div>` : ''}
       ${waterOn(ds) ? `<label class="f">Água</label><div class="card row"><span style="color:var(--water)">${ICON.drop}</span><div class="grow" style="font-weight:650">${fmtL(waterOn(ds))} L</div><div class="meta" style="margin:0">meta ${fmtL(goalMl())} L${waterOn(ds) >= goalMl() ? ' ✓' : ''}</div></div>` : ''}
       ${!ls.length && S.workouts.length && ds <= todayStr() ? `<label class="f">Esqueceu de registrar?</label><button class="btn ghost block press" data-manual>Registrar treino neste dia</button>` : ''}`;
@@ -1206,7 +1234,7 @@ async function finishWorkout(skipAsk) {
   const log = { id: uid(), date: a.date, workoutId: a.workoutId, name: a.name, start: st0, end: st0 + dur, volume,
     exercises: a.exercises.map(e => ({ exId: e.exId, name: e.name, group: e.group || exGroupOf(e), libId: e.libId, target: e.target, sets: e.sets.map(s => ({ w: num(s.w), r: num(s.r), done: !!s.done, ...(s.rpe ? { rpe: s.rpe } : {}) })) })) };
   S.logs.push(log); S.logs.sort((x, y) => x.date.localeCompare(y.date) || x.start - y.start);
-  notifyRecords(log); setTimeout(notifyAfterActivity, 2600);
+  notifyRecords(log); setTimeout(notifyAfterActivity, 2600); notifyPostWorkout();
   // compara a maior carga usada com a carga salva no treino
   const changes = [], w = S.workouts.find(x => x.id === a.workoutId);
   w && a.exercises.forEach(e => { const t = w.exercises.find(x => x.id === e.exId), d = e.sets.filter(s => s.done);
@@ -1255,6 +1283,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && re
 let notifyT;
 async function scheduleNotify(sec) {
   cancelNotify();
+  if (pushActive()) { pushExtra.rest = { id: 'rest:' + Date.now(), at: Date.now() + sec * 1000, title: 'Athon — descanso acabou', body: 'Hora da próxima série 💪', tag: 'descanso', act: 'hoje' }; syncPush(true); return; }
   if (NATIVE) { if (Notification.permission === 'granted') AthonNative.call('notify.schedule', { id: 'rest', title: 'Athon — descanso acabou', body: 'Hora da próxima série 💪', at: Date.now() + sec * 1000 }); return; }
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   notifyT = setTimeout(async () => {
@@ -1262,7 +1291,7 @@ async function scheduleNotify(sec) {
     try { const reg = await navigator.serviceWorker?.ready; reg?.showNotification('Athon — descanso acabou', { body: 'Hora da próxima série 💪', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'rest', renotify: true, vibrate: [200, 100, 200] }); } catch {}
   }, sec * 1000);
 }
-function cancelNotify() { clearTimeout(notifyT); if (NATIVE) AthonNative.call('notify.cancel', { ids: ['rest'] }); }
+function cancelNotify() { clearTimeout(notifyT); if (NATIVE) AthonNative.call('notify.cancel', { ids: ['rest'] }); try { if (pushExtra.rest) { delete pushExtra.rest; queuePushSync(); } } catch {} }
 
 /* ============ Cronômetro / Timer avulso ============ */
 const clock = { mode: 'timer', sw: { start: 0, acc: 0, run: false, laps: [] }, tm: { end: 0, total: 60, left: 60, run: false } };
@@ -1320,7 +1349,7 @@ function openTimer() {
 
 /* ============ Ajustes ============ */
 let deferredInstall, eggN = 0, eggT = 0;
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.8.0';
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
 function openSettings() {
   const st = S.settings;
@@ -1334,6 +1363,7 @@ function openSettings() {
       <div class="presets" style="margin-top:0">${[45, 60, 90, 120].map(s => `<button class="press" data-rest-def="${s}" style="${st.rest === s ? 'background:var(--navy);color:var(--surface)' : ''}">${fmtClock(s)}</button>`).join('')}</div>
       <label class="f">Preferências</label>
       <div class="card" style="padding:0 16px">
+        <div class="list-row"><div class="grow">Nutrição<div class="meta">${S.nutrition.meals.length ? `${S.nutrition.meals.length} refeições no plano` : 'Plano de refeições'}${S.nutrition.enabled ? '' : ' · oculta da aba Hoje'}</div></div><button class="btn sm ghost press" data-open-nutri>Abrir</button></div>
         <div class="list-row"><div class="grow">Notificações<div class="meta">Treino do dia, esportes, sequência, meta, recordes, corrida e resumo</div></div><button class="btn sm ghost press" data-open-notif>Ajustar</button></div>
         <div class="list-row"><div class="grow">Lembrete de água<div class="meta">${S.water.enabled ? `Meta ${fmtL(goalMl())} L · a cada ${S.water.interval} min` : 'Desligado'}</div></div><button class="btn sm ghost press" data-open-water>Ajustar</button></div>
         <div class="list-row"><div class="grow">Vibração</div><button class="switch ${st.vibrate ? 'on' : ''}" data-sw="vibrate"></button></div>
@@ -1363,6 +1393,7 @@ function openSettings() {
         if (t.closest('[data-about]')) { haptic(8); closeTopSheet(); setTimeout(openAbout, 340); }
         if (t.closest('[data-profile]')) { closeTopSheet(); setTimeout(openProfile, 340); }
         if (t.closest('[data-profile-new]')) { closeTopSheet(); setTimeout(() => startOnboarding(), 340); }
+        if (t.closest('[data-open-nutri]')) { closeTopSheet(); S.nutrition.enabled = true; save(); render(); setTimeout(() => S.nutrition.meals.length ? openNutriPlan() : nutriStart(), 340); }
         if (t.closest('[data-open-notif]')) { closeTopSheet(); setTimeout(openNotifCenter, 340); }
         if (t.closest('[data-open-water]')) { closeTopSheet(); setTimeout(openWater, 340); }
         if (t.closest('[data-egg]')) { eggN = Date.now() - eggT < 900 ? eggN + 1 : 1; eggT = Date.now(); if (eggN >= 5) { $('#credit', el).classList.add('on'); haptic([10, 30, 10, 30, 60]); eggN = 0; } }
@@ -1380,7 +1411,7 @@ function openSettings() {
         }
         if (t.closest('[data-export]')) {
           const runPoints = {}; for (const r of S.runs || []) { try { runPoints[r.id] = await RunDB.get(r.id); } catch {} }
-          const json = JSON.stringify({ app: 'athon', v: 2, at: new Date().toISOString(), data: { ...S, active: null }, runPoints });
+          const json = JSON.stringify({ app: 'athon', v: 2, at: new Date().toISOString(), data: { ...S, active: null, push: undefined }, runPoints });
           await downloadFile(`athon-backup-${todayStr()}.json`, json, 'application/json');
         }
         if (t.closest('[data-import]')) $('#impFile', el).click();
@@ -1390,7 +1421,7 @@ function openSettings() {
         const f = e.target.files[0]; if (!f) return;
         try { const j = JSON.parse(await f.text()); const d = j.data || j; if (!Array.isArray(d.workouts)) throw 0;
           if (!await ask(`Substituir os dados atuais pelo backup (${d.workouts.length} treinos, ${(d.logs || []).length} registros)?`, 'Restaurar', true)) return;
-          S = Object.assign(defaults(), d); S.settings = Object.assign(defaults().settings, d.settings); S.water = Object.assign(defaults().water, d.water); S.water.logs = S.water.logs || {}; S.runs = Array.isArray(d.runs) ? d.runs : [];
+          S = Object.assign(defaults(), d); S.settings = Object.assign(defaults().settings, d.settings); S.water = Object.assign(defaults().water, d.water); S.water.logs = S.water.logs || {}; S.runs = Array.isArray(d.runs) ? d.runs : []; S.nutrition = nutriMerge(d.nutrition); S.push = { ...(S.push || {}), on: false };
           if (j.runPoints) for (const pts of Object.values(j.runPoints)) { try { await RunDB.put(pts); } catch {} }
           save(true); applyTheme(); closeTopSheet(); render(); toast('Backup restaurado');
         } catch { toast('Arquivo inválido'); }
@@ -1476,7 +1507,7 @@ function checkWater() {
   const W = S.water;
   if (!W.enabled || waterToday() >= goalMl() || inQuiet() || Date.now() < nextWaterAt()) return;
   const granted = 'Notification' in window && Notification.permission === 'granted';
-  if (document.hidden && (!granted || NATIVE)) return; // no app nativo os avisos em 2º plano já foram agendados
+  if (document.hidden && (!granted || NATIVE || pushActive())) return; // em 2º plano, quem avisa é o sistema/servidor
   W.lastRemind = Date.now(); save();
   if (document.hidden) {
     navigator.serviceWorker?.ready.then(reg => reg.showNotification('Hora de beber água 💧', {
@@ -2882,7 +2913,7 @@ const weeklyGoal = () => S.settings.weeklyGoal || 4;
 /* ---------- observações (só com evidência) ---------- */
 function buildInsights() {
   const out = [], stats = exerciseStats(), td = todayStr();
-  if (S.logs.length + (S.runs || []).length < 2) return out;
+  if (S.logs.length + (S.runs || []).length < 2) return nutriInsights();
   // 1) recordes recentes
   stats.filter(s => s.sessions.length >= 2 && s.prDate >= daysAgo(14) && s.sinceP === 0).forEach(s => {
     const prev = Math.max(...s.sessions.slice(0, -1).map(s.metric)); if (!(s.metric(s.last) > prev)) return;
@@ -2931,6 +2962,7 @@ function buildInsights() {
       if (pb - pa >= 5) out.push({ k: 'up', p: 6, t: 'Ritmo de corrida melhorou', d: `Ritmo médio de ${fmtPace(pa)}/km nos últimos 30 dias, contra ${fmtPace(pb)}/km antes.` });
     }
   }
+  out.push(...nutriInsights());
   return out.sort((a, b) => b.p - a.p);
 }
 
@@ -3210,7 +3242,7 @@ new ResizeObserver(() => { const w = $('#main').clientWidth; if (Math.abs(w - ch
    (não há servidor de push). O que vencer com o app fechado aparece como aviso ao abrir. */
 const NOTIF_DEF = {
   treino: { on: true, time: '07:00' }, esporte: { on: true, before: 60 }, sequencia: { on: true, time: '20:00' }, meta: { on: true },
-  recorde: { on: true }, corrida: { on: true }, resumo: { on: true },
+  recorde: { on: true }, corrida: { on: true }, resumo: { on: true }, nutricao: { on: true },
 };
 const NOTIF_INFO = {
   treino: ['Treino do dia', 'No horário escolhido, se houver treino planejado e ainda não feito.'],
@@ -3220,6 +3252,7 @@ const NOTIF_INFO = {
   recorde: ['Recordes pessoais', 'Ao concluir um treino com carga maior que a melhor já registrada.'],
   corrida: ['Corrida: a cada km', 'Distância e ritmo do último km durante a corrida.'],
   resumo: ['Resumo da semana', 'Segunda-feira de manhã, com treinos, corridas e meta da semana anterior.'],
+  nutricao: ['Nutrição', 'Refeições, pré e pós-treino. Escolha quais em Hoje → Nutrição → Plano.'],
 };
 const nset = () => { S.settings.notif = Object.assign({}, NOTIF_DEF, S.settings.notif || {}); for (const k in NOTIF_DEF) S.settings.notif[k] = Object.assign({}, NOTIF_DEF[k], S.settings.notif[k]); return S.settings.notif; };
 const nsent = () => (S.notifSent = S.notifSent || {});
@@ -3228,8 +3261,10 @@ function markSent(key) { const s = nsent(); s[key] = Date.now(); const cut = Dat
 // Entrega: notificação do sistema com o app em segundo plano; aviso dentro do app quando ele está na tela.
 async function deliver(type, title, body, { key, act } = {}) {
   if (!nset()[type]?.on) return false;
-  if (key) { if (nsent()[key]) return false; markSent(key); }
+  if (key && pushActive() && pushDeliveredKeys().has(key)) { if (!nsent()[key]) markSent(key); return false; } // o servidor já enviou
+  if (key) { if (nsent()[key]) return false; markSent(key); queuePushSync(); }
   const granted = 'Notification' in window && Notification.permission === 'granted';
+  if (document.hidden && granted && key && pushActive()) return true;  // com o app fechado, quem entrega é o servidor
   if (document.hidden && granted) {
     try { const reg = await navigator.serviceWorker?.ready; if (reg) await reg.showNotification(title, { body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: type, renotify: true, data: { act } }); else new Notification(title, { body, icon: 'icons/icon-192.png' }); } catch {}
   } else showNoteBanner(title, body, act);
@@ -3311,7 +3346,13 @@ function openNotifCenter() {
     onMount(el) {
       const B = $('#ncB', el);
       const draw = () => { const [st, desc] = perm();
-        B.innerHTML = `<div class="card row"><div class="grow"><div class="title" style="font-size:15px">Permissão: ${st}</div><div class="meta">${desc}</div></div>${'Notification' in window && Notification.permission === 'default' ? '<button class="btn sm primary press" data-nperm>Ativar</button>' : '<button class="btn sm ghost press" data-ntest>Testar</button>'}</div>
+        const on = pushActive();
+        B.innerHTML = `<div class="card push-card"><div class="row"><div class="grow"><div class="title" style="font-size:15px">Avisos com o app fechado</div>
+            <div class="meta">${on ? `${S.push.count || 0} avisos agendados${S.push.next ? ' · próximo ' + new Date(S.push.next).toLocaleString('pt-BR', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : ''}` : 'Usa o seu servidor de notificações (guia no pacote do Athon). Ele recebe só o título, o texto e o horário dos próximos avisos.'}</div></div>
+            <span class="badge" style="color:${on ? 'var(--ok)' : 'var(--muted)'};border-color:${on ? 'var(--ok)' : 'var(--line)'}">${on ? 'Ativo' : 'Desligado'}</span></div>
+          ${on ? `<div class="row" style="gap:8px;margin-top:12px"><button class="btn sm primary press grow" data-ptest>Testar com o app fechado</button><button class="btn sm ghost press" data-poff>Desligar</button></div>${S.push.err ? `<div class="meta" style="color:var(--danger);margin-top:8px">Última sincronização falhou: ${esc(S.push.err)}</div>` : ''}`
+            : `<input class="input" id="pUrl" placeholder="https://athon-push.seu-nome.workers.dev" value="${esc(S.settings.pushUrl || '')}" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" style="margin-top:12px"><button class="btn primary block press" data-pon style="margin-top:8px">Ativar</button>`}</div>
+          <div class="card row" style="margin-top:10px"><div class="grow"><div class="title" style="font-size:15px">Permissão: ${st}</div><div class="meta">${desc}</div></div>${'Notification' in window && Notification.permission === 'default' ? '<button class="btn sm primary press" data-nperm>Ativar</button>' : '<button class="btn sm ghost press" data-ntest>Testar</button>'}</div>
           <label class="f">Avisos personalizados</label>
           <div class="card" style="padding:0 16px">${Object.keys(NOTIF_DEF).map(k => `<div class="list-row"><div class="grow"><div style="font-weight:600">${NOTIF_INFO[k][0]}</div><div class="meta">${NOTIF_INFO[k][1]}</div>
             ${k === 'treino' || k === 'sequencia' ? `<div class="row" style="margin-top:8px;gap:8px"><span class="meta" style="margin:0">Horário</span><input type="time" class="input ntime" data-ntime="${k}" value="${N[k].time}"></div>` : ''}
@@ -3322,13 +3363,16 @@ function openNotifCenter() {
             <div class="list-row"><div class="grow"><div style="font-weight:600">Fim do descanso</div><div class="meta">Entre as séries, com o app minimizado.</div></div><span class="meta" style="margin:0">sempre</span></div>
             <div class="list-row"><div class="grow"><div style="font-weight:600">Beber água</div><div class="meta">${S.water.enabled ? `A cada ${S.water.interval} min` : 'Desligado'}</div></div><button class="btn sm ghost press" data-nwater>Ajustar</button></div>
           </div>
-          <p class="meta" style="margin-top:12px;line-height:1.5">Como o Athon é um app da web (PWA), o iPhone só entrega os avisos com o Athon aberto ou recém-minimizado: sem um servidor, nenhum app da web consegue agendar notificações com ele fechado. Avisos que venceram enquanto o app estava fechado aparecem na hora em que você abrir.</p>`; };
+          <p class="meta" style="margin-top:12px;line-height:1.5">${pushActive() ? 'Com o servidor ativo, os avisos chegam no horário mesmo com o Athon fechado. O app atualiza a agenda sempre que você registra algo ou o minimiza: se treinou sem abrir o Athon, o lembrete daquele dia ainda pode chegar.' : 'Sem o servidor, o iPhone só entrega os avisos com o Athon aberto ou recém-minimizado: nenhum app da web consegue agendar notificações sozinho. O botão Testar funciona porque dispara logo depois de minimizar.'}</p>`; };
       B.addEventListener('click', async e => {
         const sw = e.target.closest('[data-nsw]'), bf = e.target.closest('[data-nbefore]');
         if (sw) { const k = sw.dataset.nsw; N[k].on = !N[k].on; save(); haptic(8); draw(); }
         else if (bf) { N.esporte.before = +bf.dataset.nbefore; save(); haptic(6); draw(); }
         else if (e.target.closest('[data-nperm]')) { const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Notificações ativadas' : 'Permissão negada'); draw(); }
         else if (e.target.closest('[data-ntest]')) { if ('Notification' in window && Notification.permission === 'granted') { toast('Minimize o Athon: o aviso chega em 4 s'); setTimeout(async () => { try { const reg = await navigator.serviceWorker?.ready; reg ? reg.showNotification('Athon', { body: `Notificações funcionando${firstName() ? ', ' + firstName() : ''} ✅`, icon: 'icons/icon-192.png' }) : new Notification('Athon', { body: 'Notificações funcionando ✅' }); } catch {} }, 4000); } else showNoteBanner('Athon', 'Assim aparecem os avisos com o app aberto.'); }
+        else if (e.target.closest('[data-pon]')) { const b = e.target.closest('[data-pon]'); b.textContent = 'Ativando…'; try { await enablePush($('#pUrl', el).value); toast('Avisos com o app fechado ativados ✓'); } catch (err) { toast(err.message || 'Não foi possível ativar'); } draw(); }
+        else if (e.target.closest('[data-poff]')) { await disablePush(); toast('Avisos com o app fechado desligados'); draw(); }
+        else if (e.target.closest('[data-ptest]')) { pushExtra.test = { id: 'teste:' + Date.now(), at: Date.now() + 15000, title: 'Athon', body: `Notificações com o app fechado funcionando${firstName() ? ', ' + firstName() : ''} ✅`, tag: 'teste', act: 'hoje' }; await syncPush(true); toast(S.push.err ? 'Falhou: ' + S.push.err : 'Agendado: bloqueie a tela, o aviso chega em 15 s'); draw(); }
         else if (e.target.closest('[data-nwater]')) { closeTopSheet(); setTimeout(openWater, 340); }
       });
       B.addEventListener('change', e => { const t = e.target.closest('[data-ntime]'); if (t && t.value) { N[t.dataset.ntime].time = t.value; save(); toast('Horário salvo'); } });
@@ -3361,6 +3405,368 @@ bindLibFilters($('#main'), libUI, onlyList => {
   L.innerHTML = list.map(x => libItem(x)).join('') || '<div class="empty">Nenhum exercício encontrado.<br>Tente outro nome ou filtro, ou cadastre o seu.</div>';
   const c = L.previousElementSibling?.querySelector('.sub'); if (c) c.textContent = `${list.length} ${list.length === 1 ? 'exercício' : 'exercícios'}`;
 });
+
+/* ============ Nutrição: organize sua alimentação em torno dos seus treinos ============
+   Organização e hábitos. Não é dieta, prescrição nem promessa de resultado: não há calorias nem macros. */
+function NUTRI_DEF() { return { enabled: true, goal: 'organizacao', meals: [], logs: {}, extras: [], shopping: [],
+  settings: { reminders: false, reminderBeforeWorkout: false, reminderAfterWorkout: false, workoutTime: '18:00', preMinutes: 60 } }; }
+function nutriMerge(n) {
+  const d = NUTRI_DEF(), o = Object.assign(d, n || {});
+  o.settings = Object.assign(NUTRI_DEF().settings, (n || {}).settings);
+  ['meals', 'extras', 'shopping'].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
+  if (!o.logs || typeof o.logs !== 'object') o.logs = {};
+  return o;
+}
+const NGOALS = [['organizacao', 'Organizar a rotina'], ['consistencia', 'Manter a constância'], ['treino', 'Comer em torno dos treinos']];
+const NLINK = { none: '', pre: 'Pré-treino', pos: 'Pós-treino' };
+const N = () => S.nutrition;
+const mealsOn = dow => N().meals.filter(m => (m.days || []).includes(dow)).sort((a, b) => a.time.localeCompare(b.time));
+const mealDone = (ds, id) => !!N().logs[ds]?.[id]?.done;
+const extrasOn = ds => N().extras.filter(x => x.date === ds).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+const trainDay = ds => { const d = parseYmd(ds), dow = d.getDay(); return workoutsOn(dow).length > 0 || logsOn(ds).length > 0 || runsOn(ds).length > 0; };
+function nutriDay(ds) { const ms = mealsOn(parseYmd(ds).getDay()); return { planned: ms.length, done: ms.filter(m => mealDone(ds, m.id)).length, meals: ms }; }
+// Consistência: só conta dias a partir de quando o plano existe
+function nutriStats(days) {
+  const first = Math.min(...N().meals.map(m => m.createdAt || Date.now())); let planned = 0, done = 0; const per = [];
+  for (let i = days - 1; i >= 0; i--) { const ds = daysAgo(i); if (parseYmd(ds).getTime() + DAY < first) { per.push({ ds, skip: true }); continue; }
+    const d = nutriDay(ds); planned += d.planned; done += d.done; per.push({ ds, ...d }); }
+  return { planned, done, rate: planned ? done / planned : null, per };
+}
+const foodsLine = m => (m.foods || []).map(f => f.name).filter(Boolean).join(', ');
+const foodNames = () => [...new Set([...N().meals.flatMap(m => (m.foods || []).map(f => f.name)), ...N().shopping.map(s => s.name)].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt'));
+
+/* ---------- seção na aba Hoje ---------- */
+function nutriCard() {
+  const n = N(); if (!n.enabled) return '';
+  if (!n.meals.length) return `<h2>Nutrição</h2><div class="card nutri-empty"><div class="title">Organize sua alimentação em torno dos seus treinos</div>
+    <div class="meta" style="margin:6px 0 14px;line-height:1.5">Monte suas refeições com horários e alimentos, ligue o pré e o pós-treino aos dias de treino e acompanhe a sua constância.</div>
+    <div class="row" style="gap:8px"><button class="btn primary press grow" data-act="nutri-start">Montar meu plano</button><button class="btn ghost press" data-act="nutri-off" style="padding:0 14px">Agora não</button></div>
+    <div class="meta" style="margin-top:10px;font-size:11.5px">Ferramenta de organização. Não é dieta nem orientação nutricional.</div></div>`;
+  const td = todayStr(), dow = new Date().getDay(), meals = mealsOn(dow), ex = extrasOn(td), now = `${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`;
+  const doneN = meals.filter(m => mealDone(td, m.id)).length, trained = logsOn(td).length > 0 || runsOn(td).length > 0, trainToday = trainDay(td);
+  const next = meals.find(m => !mealDone(td, m.id) && m.time >= now) || null;
+  const rows = meals.map(m => {
+    const done = mealDone(td, m.id), isNext = next && next.id === m.id;
+    const posNow = m.link === 'pos' && trained && !done;
+    const chip = m.link !== 'none' && m.link ? `<span class="nchip ${m.link}${trainToday ? '' : ' off'}">${posNow ? 'Pós-treino · agora' : NLINK[m.link]}</span>` : '';
+    return `<div class="meal ${done ? 'done' : ''} ${isNext ? 'next' : ''}"><button class="meal-main press" data-act="meal-show" data-id="${m.id}"><span class="meal-t">${m.time}</span>
+      <span class="grow" style="min-width:0"><span class="meal-n">${esc(m.name)}${chip}</span><span class="meal-f">${esc(foodsLine(m) || 'Sem alimentos cadastrados')}</span></span></button>
+      <button class="tick press ${done ? 'on n' : ''}" data-act="meal-toggle" data-id="${m.id}" aria-label="${done ? 'Desmarcar' : 'Marcar como feita'}">${ICON.check}</button></div>`;
+  }).join('');
+  return `<h2>Nutrição</h2><div class="card nutri">
+    <div class="row" style="margin-bottom:10px"><div class="grow"><div class="title" style="font-size:15px">${meals.length ? `${doneN} de ${meals.length} refeições` : 'Sem refeições hoje'}</div>
+      <div class="meta">${next ? `Próxima: ${esc(next.name)} às ${next.time}` : meals.length && doneN === meals.length ? 'Todas as refeições do dia feitas ✓' : trainToday ? 'Dia de treino' : 'Dia sem treino'}</div></div>
+      <button class="mini press" data-act="nutri-stats" aria-label="Constância">${ICON.chart}</button></div>
+    ${meals.length ? `<div class="progress" style="margin:0 0 6px"><i style="width:${doneN / meals.length * 100}%;background:var(--c-run)"></i></div>` : ''}
+    ${rows || '<div class="meta" style="padding:6px 0">Nenhuma refeição planejada para hoje. Ajuste os dias no plano.</div>'}
+    ${ex.length ? `<div class="extras">${ex.map(x => `<button class="extra press" data-act="extra-show" data-id="${x.id}"><span>+</span>${esc(x.name)}${x.time ? ` <em>${x.time}</em>` : ''}</button>`).join('')}</div>` : ''}
+    <div class="nbtns"><button class="wbtn press nb" data-act="extra-add">+ Extra</button><button class="wbtn press nb" data-act="nutri-plan">Plano</button><button class="wbtn press nb" data-act="nutri-shop">Compras${n.shopping.filter(s => !s.done).length ? ` · ${n.shopping.filter(s => !s.done).length}` : ''}</button></div></div>`;
+}
+function toggleMeal(id, ds = todayStr()) {
+  const L = N().logs[ds] = N().logs[ds] || {};
+  if (L[id]?.done) { delete L[id]; haptic(8); }
+  else { L[id] = { done: true, at: Date.now() }; haptic([10, 30, 10]); const d = nutriDay(ds); if (d.planned && d.done === d.planned) toast('Todas as refeições do dia ✓'); }
+  save(); render();
+}
+
+/* ---------- plano ---------- */
+const MEAL_TEMPLATE = [['Café da manhã', '07:00', 'none'], ['Lanche da manhã', '10:00', 'none'], ['Almoço', '12:30', 'none'], ['Lanche pré-treino', '16:30', 'pre'], ['Jantar', '20:00', 'pos']];
+function nutriStart() {
+  sheet({ title: 'Montar meu plano', body: `<p class="t" style="margin:0 0 14px;line-height:1.55">Comece com uma rotina de 5 refeições e ajuste horários e alimentos, ou monte do zero.</p>
+    <button class="card row press" data-tpl style="width:100%;text-align:left"><div class="grow"><div class="title" style="font-size:15px">Rotina de 5 refeições</div><div class="meta">${MEAL_TEMPLATE.map(t => `${t[1]} ${t[0]}`).join(' · ')}</div></div>${ICON.chev}</button>
+    <button class="card row press" data-zero style="width:100%;text-align:left"><div class="grow"><div class="title" style="font-size:15px">Do zero</div><div class="meta">Adicione as refeições uma a uma.</div></div>${ICON.chev}</button>
+    <p class="meta" style="margin-top:14px">Os horários de pré e pós-treino ficam ligados aos dias em que você treina. Se precisar de orientação sobre o que comer, procure um nutricionista.</p>`,
+    onMount(el) {
+      $('[data-tpl]', el).onclick = () => { const t = Date.now(); N().meals = MEAL_TEMPLATE.map(([name, time, link]) => ({ id: uid(), name, time, link, days: [0, 1, 2, 3, 4, 5, 6], foods: [], note: '', createdAt: t, updatedAt: t })); N().enabled = true; save(); closeTopSheet(); render(); setTimeout(openNutriPlan, 360); toast('Plano criado. Adicione os alimentos de cada refeição.'); };
+      $('[data-zero]', el).onclick = () => { closeTopSheet(); setTimeout(() => editMeal(), 340); };
+    } });
+}
+function openNutriPlan() {
+  sheet({ title: 'Plano alimentar', body: '<div id="npB"></div>', foot: `<button class="btn primary block press" data-addmeal>${ICON.plus} Refeição</button>`,
+    onMount(el) {
+      const B = $('#npB', el);
+      const draw = () => { const n = N(), st = n.settings, ms = [...n.meals].sort((a, b) => a.time.localeCompare(b.time));
+        B.innerHTML = `<p class="meta" style="margin:0 0 12px">Organize sua alimentação em torno dos seus treinos.</p>
+          <label class="f" style="margin-top:0">Foco</label><div class="seg nseg">${NGOALS.map(([k, l]) => `<button class="press ${n.goal === k ? 'on' : ''}" data-goal="${k}">${l}</button>`).join('')}</div>
+          <label class="f">Refeições</label>
+          ${ms.length ? `<div class="card" style="padding:0 14px">${ms.map(m => `<button class="list-row press" style="width:100%;text-align:left" data-edit="${m.id}"><span class="meal-t" style="width:50px">${m.time}</span><div class="grow" style="min-width:0"><div style="font-weight:650">${esc(m.name)}${m.link && m.link !== 'none' ? `<span class="nchip ${m.link}">${NLINK[m.link]}</span>` : ''}</div>
+            <div class="meta">${(m.days || []).length === 7 ? 'Todos os dias' : (m.days || []).length ? [...m.days].sort().map(d => DOW[d]).join(' ') : 'Sem dia'} · ${(m.foods || []).length} ${(m.foods || []).length === 1 ? 'alimento' : 'alimentos'}</div></div>${ICON.chev}</button>`).join('')}</div>` : '<div class="empty" style="padding:18px">Nenhuma refeição ainda.</div>'}
+          <label class="f">Lembretes</label>
+          <div class="card" style="padding:0 16px">
+            <div class="list-row"><div class="grow">No horário de cada refeição<div class="meta">Se ela ainda não foi marcada como feita</div></div><button class="switch ${st.reminders ? 'on' : ''}" data-nsw="reminders"></button></div>
+            <div class="list-row"><div class="grow">Pré-treino<div class="meta">${st.preMinutes} min antes do treino, nos dias de treino</div>
+              <div class="row" style="gap:8px;margin-top:8px"><span class="meta" style="margin:0">Treino às</span><input type="time" class="input ntime" data-wt value="${st.workoutTime}"><select class="input ntime" data-pm style="width:110px">${[30, 45, 60, 90, 120].map(v => `<option value="${v}" ${st.preMinutes === v ? 'selected' : ''}>${v} min antes</option>`).join('')}</select></div></div>
+              <button class="switch ${st.reminderBeforeWorkout ? 'on' : ''}" data-nsw="reminderBeforeWorkout"></button></div>
+            <div class="list-row"><div class="grow">Pós-treino<div class="meta">Ao concluir um treino no Athon</div></div><button class="switch ${st.reminderAfterWorkout ? 'on' : ''}" data-nsw="reminderAfterWorkout"></button></div>
+          </div>
+          <div class="list-row" style="margin-top:6px"><div class="grow">Mostrar Nutrição na aba Hoje</div><button class="switch ${n.enabled ? 'on' : ''}" data-nsw="enabled"></button></div>
+          <p class="meta" style="margin-top:10px;line-height:1.5">O Athon ajuda a organizar horários e hábitos. Não calcula calorias nem prescreve dieta: para isso, procure um nutricionista.</p>`; };
+      B.addEventListener('click', e => {
+        const g = e.target.closest('[data-goal]'), s = e.target.closest('[data-nsw]'), ed = e.target.closest('[data-edit]');
+        if (g) { N().goal = g.dataset.goal; save(); haptic(6); draw(); }
+        else if (s) { const k = s.dataset.nsw; if (k === 'enabled') N().enabled = !N().enabled; else N().settings[k] = !N().settings[k]; save(); haptic(8); draw(); render();
+          if (k !== 'enabled' && N().settings[k] && !('Notification' in window && Notification.permission === 'granted')) toast('Ative as notificações em Ajustes → Notificações'); }
+        else if (ed) editMeal(ed.dataset.edit);
+      });
+      B.addEventListener('change', e => { if (e.target.matches('[data-wt]') && e.target.value) { N().settings.workoutTime = e.target.value; save(); } if (e.target.matches('[data-pm]')) { N().settings.preMinutes = +e.target.value; save(); draw(); } });
+      $('[data-addmeal]', el).onclick = () => editMeal();
+      el.__redraw = draw; draw();
+    } });
+}
+function editMeal(id) {
+  const orig = N().meals.find(m => m.id === id);
+  const m = orig ? JSON.parse(JSON.stringify(orig)) : { id: uid(), name: '', time: '12:00', link: 'none', days: [0, 1, 2, 3, 4, 5, 6], foods: [], note: '' };
+  if (!m.foods.length) m.foods.push({ id: uid(), name: '', qty: '', note: '' });
+  const foodsHtml = () => m.foods.map((f, i) => `<div class="food" data-i="${i}"><input class="input" data-ff="name" list="dlFood" placeholder="Alimento" value="${esc(f.name)}" autocomplete="off">
+      <div class="row" style="gap:6px;margin-top:6px"><input class="input" data-ff="qty" placeholder="Quantidade (ex.: 2 ovos, 1 xícara)" value="${esc(f.qty)}"><button class="mini press" data-frm aria-label="Remover alimento">${ICON.trash}</button></div>
+      <input class="input" data-ff="note" placeholder="Observação (opcional)" value="${esc(f.note)}" style="margin-top:6px"></div>`).join('');
+  sheet({ title: orig ? 'Editar refeição' : 'Nova refeição',
+    body: `<label class="f">Nome</label><input class="input" id="mN" list="dlMeal" placeholder="Ex.: Almoço" value="${esc(m.name)}">
+      <datalist id="dlMeal">${['Café da manhã', 'Lanche da manhã', 'Almoço', 'Lanche da tarde', 'Pré-treino', 'Pós-treino', 'Jantar', 'Ceia'].map(x => `<option value="${x}"></option>`).join('')}</datalist>
+      <datalist id="dlFood">${foodNames().map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist>
+      <label class="f">Horário</label><input class="input" type="time" id="mT" value="${m.time}">
+      <label class="f">Dias da semana</label>${dayPicker(m.days)}
+      <label class="f">Relação com o treino</label><div class="seg" id="mL">${Object.entries({ none: 'Nenhuma', pre: 'Pré-treino', pos: 'Pós-treino' }).map(([k, l]) => `<button class="press ${m.link === k ? 'on' : ''}" data-l="${k}">${l}</button>`).join('')}</div>
+      <div class="meta" style="margin-top:6px">Pré e pós-treino aparecem em destaque nos dias de treino.</div>
+      <label class="f">Alimentos</label><div id="mF">${foodsHtml()}</div><button class="add-set press" id="mAdd" style="height:44px;margin-top:8px">+ Alimento</button>
+      <label class="f">Observação da refeição</label><textarea class="input ta" id="mNote" rows="2" placeholder="Opcional">${esc(m.note)}</textarea>
+      ${orig ? `<button class="btn danger block press" id="mDel" style="margin-top:20px">${ICON.trash} Excluir refeição</button>` : ''}`,
+    foot: `<button class="btn primary block press" id="mSave">Salvar</button>`,
+    onMount(el) {
+      bindDayPicker(el, m.days);
+      const F = $('#mF', el);
+      const sync = () => $$('.food', F).forEach(b => { const f = m.foods[+b.dataset.i]; $$('[data-ff]', b).forEach(i => { f[i.dataset.ff] = i.value.trim(); }); });
+      $$('[data-l]', el).forEach(b => b.onclick = () => { m.link = b.dataset.l; $$('[data-l]', el).forEach(x => x.classList.toggle('on', x === b)); haptic(6); });
+      F.addEventListener('click', e => { const r = e.target.closest('[data-frm]'); if (r) { sync(); m.foods.splice(+r.closest('.food').dataset.i, 1); F.innerHTML = foodsHtml(); haptic(8); } });
+      $('#mAdd', el).onclick = () => { sync(); m.foods.push({ id: uid(), name: '', qty: '', note: '' }); F.innerHTML = foodsHtml(); $$('[data-ff=name]', F).at(-1).focus(); };
+      $('#mSave', el).onclick = () => {
+        sync(); m.name = $('#mN', el).value.trim(); m.time = $('#mT', el).value || m.time; m.note = $('#mNote', el).value.trim();
+        if (!m.name) return toast('Dê um nome à refeição');
+        if (!m.days.length) return toast('Escolha pelo menos um dia');
+        m.foods = m.foods.filter(f => f.name); m.updatedAt = Date.now();
+        const k = N().meals.findIndex(x => x.id === m.id); if (k >= 0) N().meals[k] = m; else N().meals.push({ ...m, createdAt: Date.now() });
+        N().enabled = true; save(); haptic([10, 40, 10]); toast('Refeição salva'); closeTopSheet(); render();
+        setTimeout(() => { const top = sheetStack[sheetStack.length - 1]; top?.el.__redraw?.(); }, 380);
+      };
+      const del = $('#mDel', el); if (del) del.onclick = async () => { if (!await ask('Excluir esta refeição? O histórico de dias concluídos continua.', 'Excluir', true)) return;
+        N().meals = N().meals.filter(x => x.id !== m.id); save(); closeTopSheet(); render(); setTimeout(() => { sheetStack[sheetStack.length - 1]?.el.__redraw?.(); }, 380); };
+      if (!orig) setTimeout(() => $('#mN', el).focus(), 350);
+    } });
+}
+function showMeal(id) {
+  const m = N().meals.find(x => x.id === id); if (!m) return; const td = todayStr();
+  sheet({ title: esc(m.name), body: `<div class="meta" style="margin:-4px 0 12px">${m.time}${m.link && m.link !== 'none' ? ' · ' + NLINK[m.link] : ''} · ${(m.days || []).length === 7 ? 'todos os dias' : [...m.days].sort().map(d => DOW[d]).join(' ')}</div>
+      ${(m.foods || []).length ? `<div class="card" style="padding:0 16px">${m.foods.map(f => `<div class="list-row" style="padding:11px 0"><div class="grow"><div style="font-weight:650">${esc(f.name)}</div>${f.note ? `<div class="meta">${esc(f.note)}</div>` : ''}</div><span class="meta" style="margin:0;text-align:right">${esc(f.qty)}</span></div>`).join('')}</div>` : '<div class="empty" style="padding:16px">Nenhum alimento cadastrado.</div>'}
+      ${m.note ? `<label class="f">Observação</label><p class="t" style="margin:0">${esc(m.note)}</p>` : ''}`,
+    foot: `<button class="btn ghost press grow" data-ed>Editar</button><button class="btn ${mealDone(td, id) ? 'ghost' : 'go'} press grow" data-tg>${mealDone(td, id) ? 'Desmarcar' : `${ICON.check} Feita`}</button>`,
+    onMount(el) { $('[data-ed]', el).onclick = () => { closeTopSheet(); setTimeout(() => editMeal(id), 340); }; $('[data-tg]', el).onclick = () => { toggleMeal(id); closeTopSheet(); }; } });
+}
+
+/* ---------- extras ---------- */
+function addExtra(xid) {
+  const orig = N().extras.find(x => x.id === xid), now = new Date();
+  const x = orig ? { ...orig } : { id: uid(), date: todayStr(), time: `${pad(now.getHours())}:${pad(now.getMinutes())}`, name: '', note: '' };
+  sheet({ title: orig ? 'Refeição extra' : 'Registrar extra', body: `<p class="meta" style="margin:0 0 4px">Algo fora do plano? Registrar ajuda a enxergar a sua rotina real, sem julgamento.</p>
+      <label class="f">O que foi</label><input class="input" id="xN" list="dlFood2" placeholder="Ex.: Açaí, barra de cereal" value="${esc(x.name)}"><datalist id="dlFood2">${foodNames().map(f => `<option value="${esc(f)}"></option>`).join('')}</datalist>
+      <label class="f">Horário</label><input class="input" type="time" id="xT" value="${x.time}">
+      <label class="f">Quantidade ou observação</label><input class="input" id="xO" placeholder="Opcional" value="${esc(x.note)}">
+      ${orig ? `<button class="btn danger block press" id="xDel" style="margin-top:18px">${ICON.trash} Apagar</button>` : ''}`,
+    foot: `<button class="btn primary block press" id="xS">Salvar</button>`,
+    onMount(el) {
+      $('#xS', el).onclick = () => { x.name = $('#xN', el).value.trim(); if (!x.name) return toast('Diga o que foi'); x.time = $('#xT', el).value; x.note = $('#xO', el).value.trim(); x.updatedAt = Date.now();
+        const k = N().extras.findIndex(e => e.id === x.id); k >= 0 ? (N().extras[k] = x) : N().extras.push({ ...x, createdAt: Date.now() }); save(); haptic(10); toast('Extra registrado'); closeTopSheet(); render(); };
+      const d = $('#xDel', el); if (d) d.onclick = () => { N().extras = N().extras.filter(e => e.id !== x.id); save(); closeTopSheet(); render(); };
+      if (!orig) setTimeout(() => $('#xN', el).focus(), 350);
+    } });
+}
+
+/* ---------- lista de compras ---------- */
+function shoppingFromPlan() {
+  const agg = new Map();
+  N().meals.forEach(m => (m.foods || []).forEach(f => { if (!f.name) return; const k = normName(f.name), times = (m.days || []).length || 0; if (!times) return;
+    const a = agg.get(k) || { name: f.name, times: 0, qtys: new Set() }; a.times += times; if (f.qty) a.qtys.add(f.qty); agg.set(k, a); }));
+  return [...agg.values()].sort((a, b) => a.name.localeCompare(b.name, 'pt')).map(a => ({ id: uid(), name: a.name, qty: `${a.qtys.size === 1 ? [...a.qtys][0] + ' · ' : ''}${a.times}× na semana`, done: false, source: 'plano' }));
+}
+function openShopping() {
+  sheet({ title: 'Lista de compras', body: '<div id="shB"></div>',
+    foot: `<button class="btn ghost press grow" data-shcopy>Copiar lista</button><button class="btn primary press grow" data-shgen>Gerar do plano</button>`,
+    onMount(el) {
+      const B = $('#shB', el);
+      const draw = () => { const L = N().shopping, pend = L.filter(s => !s.done), done = L.filter(s => s.done);
+        const row = s => `<div class="list-row shop ${s.done ? 'done' : ''}"><button class="tick press ${s.done ? 'on n' : ''}" data-shck="${s.id}" aria-label="Marcar">${ICON.check}</button><div class="grow"><div style="font-weight:600">${esc(s.name)}</div>${s.qty ? `<div class="meta">${esc(s.qty)}</div>` : ''}</div><button class="mini press" data-shrm="${s.id}" aria-label="Remover">${ICON.trash}</button></div>`;
+        B.innerHTML = `<div class="row" style="gap:8px"><input class="input grow" id="shN" placeholder="Adicionar item" autocomplete="off" list="dlFood3"><button class="btn ghost press" data-shadd style="height:50px">Adicionar</button></div><datalist id="dlFood3">${foodNames().map(f => `<option value="${esc(f)}"></option>`).join('')}</datalist>
+          ${L.length ? `<div class="card" style="padding:0 14px;margin-top:12px">${pend.map(row).join('') || '<div class="meta" style="padding:12px 0">Tudo comprado ✓</div>'}</div>
+            ${done.length ? `<div class="row" style="margin:16px 2px 6px"><span class="sub grow">No carrinho (${done.length})</span><button class="press" data-shclr style="color:var(--navy);font-weight:700;font-size:13px">Limpar</button></div><div class="card" style="padding:0 14px">${done.map(row).join('')}</div>` : ''}`
+          : `<div class="empty">Lista vazia.<br>${N().meals.some(m => (m.foods || []).length) ? 'Toque em <b>Gerar do plano</b> para juntar os alimentos das suas refeições.' : 'Cadastre alimentos nas refeições ou adicione itens aqui.'}</div>`}
+          <p class="meta" style="margin-top:12px">“Gerar do plano” junta os alimentos das refeições e mostra quantas vezes cada um aparece na semana. Itens que você adicionou à mão continuam.</p>`; };
+      B.addEventListener('click', e => {
+        const ck = e.target.closest('[data-shck]'), rm = e.target.closest('[data-shrm]');
+        if (ck) { const s = N().shopping.find(x => x.id === ck.dataset.shck); s.done = !s.done; save(); haptic(8); draw(); }
+        else if (rm) { N().shopping = N().shopping.filter(x => x.id !== rm.dataset.shrm); save(); draw(); }
+        else if (e.target.closest('[data-shadd]')) { const v = $('#shN', el).value.trim(); if (!v) return; N().shopping.push({ id: uid(), name: v, qty: '', done: false, source: 'manual' }); save(); haptic(8); draw(); $('#shN', el).focus(); }
+        else if (e.target.closest('[data-shclr]')) { N().shopping = N().shopping.filter(x => !x.done); save(); draw(); }
+      });
+      B.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'shN') { e.preventDefault(); $('[data-shadd]', el).click(); } });
+      $('[data-shgen]', el).onclick = () => { const gen = shoppingFromPlan(); if (!gen.length) return toast('Cadastre alimentos nas refeições primeiro');
+        const manual = N().shopping.filter(s => s.source === 'manual'); N().shopping = [...gen, ...manual.filter(m => !gen.some(g => normName(g.name) === normName(m.name)))]; save(); haptic([10, 30, 10]); toast(`${gen.length} itens do plano`); draw(); };
+      $('[data-shcopy]', el).onclick = async () => { const pend = N().shopping.filter(s => !s.done); if (!pend.length) return toast('Nada pendente na lista');
+        const txt = 'Lista de compras — Athon\n' + pend.map(s => `• ${s.name}${s.qty ? ' (' + s.qty + ')' : ''}`).join('\n');
+        try { if (navigator.share && /iPhone|iPad|Android/i.test(navigator.userAgent)) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); toast('Lista copiada'); } } catch (err) { if (err?.name !== 'AbortError') toast('Não foi possível copiar aqui'); } };
+      draw();
+    } });
+}
+
+/* ---------- constância ---------- */
+function openNutriStats() {
+  const s7 = nutriStats(7), s30 = nutriStats(30), days14 = nutriStats(14).per;
+  let streakN = 0; for (let i = s30.per.length - 1; i >= 0; i--) { const d = s30.per[i]; if (d.skip || !d.planned) break; if (d.ds === todayStr() && d.done < d.planned) continue; if (d.done / d.planned >= 0.8) streakN++; else break; }
+  const per = N().meals.map(m => { let p = 0, d = 0; s30.per.forEach(x => { if (x.skip) return; if ((m.days || []).includes(parseYmd(x.ds).getDay()) && parseYmd(x.ds).getTime() + DAY >= (m.createdAt || 0)) { p++; if (mealDone(x.ds, m.id)) d++; } }); return { m, p, d }; }).filter(x => x.p);
+  const tw = s30.per.filter(x => !x.skip && x.planned), trainDs = tw.filter(x => trainDay(x.ds)), restDs = tw.filter(x => !trainDay(x.ds));
+  const rate = a => { const p = a.reduce((s, x) => s + x.planned, 0); return p ? a.reduce((s, x) => s + x.done, 0) / p : null; };
+  const pos = trainDs.filter(x => x.meals.some(m => m.link === 'pos')), posDone = pos.filter(x => x.meals.filter(m => m.link === 'pos').every(m => mealDone(x.ds, m.id)));
+  const ex30 = N().extras.filter(x => x.date >= daysAgo(29)).length;
+  const P = r => r === null ? '—' : Math.round(r * 100) + '%';
+  sheet({ title: 'Constância alimentar', body: `<div class="stats"><div class="stat"><b>${P(s7.rate)}</b><span>refeições feitas (7 dias)</span></div><div class="stat"><b>${P(s30.rate)}</b><span>em 30 dias</span></div><div class="stat"><b>${streakN}</b><span>dias seguidos ≥ 80%</span></div></div>
+      <label class="f">Últimos 14 dias</label><div class="card"><div class="vbars">${days14.map(d => `<div data-tip="${parseYmd(d.ds).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })}: ${d.skip || !d.planned ? 'sem plano' : `${d.done} de ${d.planned} refeições`}"><i style="height:${d.skip || !d.planned ? 0 : d.done / d.planned * 100}%;background:var(--c-run)"></i><span>${parseYmd(d.ds).getDate()}</span></div>`).join('')}</div></div>
+      ${per.length ? `<label class="f">Por refeição (30 dias)</label><div class="card">${per.map(x => `<div class="gbar"><div class="gbar-l" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.m.name)}</div><div class="gbar-b"><i class="cur" style="width:${x.d / x.p * 100}%;background:var(--c-run);height:10px;top:3px"></i></div><div class="gbar-v">${Math.round(x.d / x.p * 100)}%</div></div>`).join('')}</div>` : ''}
+      <label class="f">Relação com os treinos (30 dias)</label><div class="card" style="padding:0 16px">
+        <div class="list-row"><div class="grow">Dias de treino</div><b>${P(rate(trainDs))}</b></div><div class="list-row"><div class="grow">Dias sem treino</div><b>${P(rate(restDs))}</b></div>
+        ${pos.length ? `<div class="list-row"><div class="grow">Pós-treino feito nos dias de treino</div><b>${posDone.length} de ${pos.length}</b></div>` : ''}
+        <div class="list-row"><div class="grow">Refeições extras registradas</div><b>${ex30}</b></div></div>
+      <p class="meta" style="margin-top:12px;line-height:1.5">Mostra só o que você marcou no Athon. Constância é sobre hábito: um dia fora do plano não apaga a semana.</p>` });
+}
+
+/* ---------- observações para o Athon Intelligence ---------- */
+function nutriInsights() {
+  const out = []; if (!N().meals.length) return out;
+  const s7 = nutriStats(7), prev = (() => { let p = 0, d = 0; for (let i = 13; i >= 7; i--) { const ds = daysAgo(i); const x = nutriDay(ds); if (parseYmd(ds).getTime() + DAY < Math.min(...N().meals.map(m => m.createdAt || Date.now()))) continue; p += x.planned; d += x.done; } return p ? d / p : null; })();
+  if (s7.planned >= 10 && s7.rate !== null) {
+    if (prev !== null && s7.rate - prev >= 0.15) out.push({ k: 'up', p: 5, t: 'Mais constância na alimentação', d: `${Math.round(s7.rate * 100)}% das refeições planejadas foram feitas nos últimos 7 dias, contra ${Math.round(prev * 100)}% na semana anterior.` });
+    else out.push({ k: s7.rate >= 0.8 ? 'up' : 'info', p: 3, t: 'Constância alimentar', d: `${s7.done} de ${s7.planned} refeições planejadas marcadas como feitas nos últimos 7 dias (${Math.round(s7.rate * 100)}%).` });
+  }
+  const tw = nutriStats(14).per.filter(x => !x.skip && x.planned && trainDay(x.ds) && x.meals.some(m => m.link === 'pos') && x.ds < todayStr());
+  if (tw.length >= 3) { const ok = tw.filter(x => x.meals.filter(m => m.link === 'pos').every(m => mealDone(x.ds, m.id))).length;
+    if (ok < tw.length / 2) out.push({ k: 'info', p: 4, t: 'Pós-treino', d: `A refeição pós-treino foi marcada em ${ok} de ${tw.length} dias de treino nas últimas 2 semanas.` }); }
+  return out;
+}
+
+/* ---------- lembretes (com o app aberto; com o app fechado vão pelo servidor de push) ---------- */
+function nutriReminderItems(dayOffset) { // [{key, at, title, body}] para hoje (0) ou amanhã (1)
+  const n = N(), st = n.settings, out = []; if (!n.enabled || !n.meals.length) return out;
+  const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + dayOffset); const ds = ymd(d), dow = d.getDay();
+  const at = t => { const x = new Date(d); x.setHours(0, toMin(t), 0, 0); return x.getTime(); };
+  if (st.reminders) mealsOn(dow).forEach(m => { if (!mealDone(ds, m.id)) out.push({ key: `meal:${m.id}:${ds}`, at: at(m.time), title: `${m.name} às ${m.time}`, body: foodsLine(m) ? foodsLine(m) : 'Hora da refeição planejada.' }); });
+  if (st.reminderBeforeWorkout && workoutsOn(dow).length && !(dayOffset === 0 && logsOn(ds).length)) {
+    const pre = mealsOn(dow).find(m => m.link === 'pre');
+    out.push({ key: `pre:${ds}`, at: at(st.workoutTime) - st.preMinutes * 60000, title: 'Pré-treino', body: pre ? `${pre.name}${foodsLine(pre) ? ': ' + foodsLine(pre) : ''}. Treino às ${st.workoutTime}.` : `Seu treino é às ${st.workoutTime}. Hora da refeição pré-treino.` });
+  }
+  return out;
+}
+function checkNutriNotifs() {
+  if (!S.profile?.name) return; const now = Date.now();
+  nutriReminderItems(0).forEach(i => { if (i.at <= now && now - i.at < 90 * 60000) deliver('nutricao', i.title, i.body, { key: i.key, act: 'hoje' }); });
+}
+setInterval(checkNutriNotifs, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkNutriNotifs, 1800); });
+function notifyPostWorkout() {
+  const st = N().settings; if (!N().enabled || !st.reminderAfterWorkout) return;
+  const td = todayStr(), pos = mealsOn(new Date().getDay()).filter(m => m.link === 'pos' && !mealDone(td, m.id));
+  setTimeout(() => deliver('nutricao', 'Hora do pós-treino', pos.length ? `${pos[0].name}${foodsLine(pos[0]) ? ': ' + foodsLine(pos[0]) : ''}` : 'Treino concluído. Que tal registrar sua refeição pós-treino?', { key: 'pos:' + td, act: 'hoje' }), 5000);
+}
+
+/* ============ Avisos com o app fechado (Web Push) ============
+   O app calcula os lembretes das próximas 48 h e envia ao servidor (Cloudflare Worker do usuário),
+   que dispara cada um no horário. O servidor recebe só título, texto e horário de cada aviso. */
+const pushUrl = () => String(S.settings.pushUrl || '').trim().replace(/\/+$/, '');
+const randId = n => b64uEnc(crypto.getRandomValues(new Uint8Array(n)));
+function b64uEnc(b) { let s = ''; b.forEach(x => { s += String.fromCharCode(x); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function b64uDec(str) { const s = String(str).replace(/-/g, '+').replace(/_/g, '/'); const bin = atob(s + '='.repeat((4 - s.length % 4) % 4)); return Uint8Array.from(bin, c => c.charCodeAt(0)); }
+function pushIdent() { S.push = S.push || {}; if (!S.push.id) { S.push.id = 'a' + randId(18); S.push.token = randId(30); save(); } return S.push; }
+const pushActive = () => !!(S.push?.on && pushUrl() && 'Notification' in window && Notification.permission === 'granted');
+async function pushPost(path, body, keepalive = false) {
+  const p = pushIdent();
+  const r = await fetch(pushUrl() + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive, body: JSON.stringify({ id: p.id, token: p.token, ...body }) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); return j;
+}
+async function enablePush(url) {
+  url = String(url || '').trim().replace(/\/+$/, '');
+  if (!/^https:\/\/[^/]+/.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(url)) throw new Error('Cole o endereço https do seu servidor (ex.: https://athon-push.seu-nome.workers.dev)');
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) throw new Error('Este navegador não aceita push. No iPhone, abra o Athon pelo ícone da tela inicial (iOS 16.4+).');
+  const v = await fetch(url + '/vapid').then(r => r.json()).catch(() => null);
+  if (!v?.key) throw new Error('Não encontrei o servidor nesse endereço (ou faltam as chaves VAPID).');
+  const perm = await Notification.requestPermission(); if (perm !== 'granted') throw new Error('Permissão de notificação negada');
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && S.push?.key && S.push.key !== v.key) { await sub.unsubscribe(); sub = null; }
+  sub = sub || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uDec(v.key) });
+  S.settings.pushUrl = url; pushIdent(); S.push.key = v.key; save(true);
+  await pushPost('/subscribe', { subscription: sub.toJSON() });
+  S.push.on = true; S.push.since = Date.now(); save(true);
+  await syncPush(true);
+}
+async function disablePush() {
+  try { await pushPost('/forget', {}); } catch {}
+  try { const reg = await navigator.serviceWorker?.ready; const sub = await reg?.pushManager.getSubscription(); await sub?.unsubscribe(); } catch {}
+  S.push = { ...(S.push || {}), on: false, sched: [] }; save(true);
+}
+// Garante a assinatura ao abrir (o iPhone pode trocá-la ou revogá-la)
+async function ensurePushSub() {
+  if (!pushActive()) return;
+  try { const reg = await navigator.serviceWorker.ready; let sub = await reg.pushManager.getSubscription();
+    if (!sub) { sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uDec(S.push.key) }); await pushPost('/subscribe', { subscription: sub.toJSON() }); } } catch {}
+}
+
+/* ---------- agenda das próximas 48 h ---------- */
+const pushExtra = {};   // avisos pontuais (ex.: fim do descanso)
+function buildPushItems() {
+  const items = [], now = Date.now(), horizon = now + 48 * 3600e3, Nn = nset(), nm = firstName(), sent = nsent();
+  const add = (type, key, at, title, body, act = 'hoje') => { if (!Nn[type]?.on && type !== 'agua' && type !== 'descanso') return; if (at <= now + 30e3 || at > horizon || sent[key]) return; items.push({ id: key, at, title, body, tag: type, act }); };
+  for (let off = 0; off <= 2; off++) {
+    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + off); const ds = ymd(d), dow = d.getDay();
+    const at = t => { const x = new Date(d); x.setHours(0, toMin(t), 0, 0); return x.getTime(); };
+    // treino do dia
+    const planned = workoutsOn(dow).filter(w => !(off === 0 && (logsOn(ds).some(l => l.workoutId === w.id) || S.active)));
+    if (planned.length) { const w = planned[0], groups = [...new Set(w.exercises.map(exGroupOf).filter(g => GROUP_NAME[g]))].map(g => GROUP_NAME[g]).slice(0, 3);
+      add('treino', 'treino:' + ds, at(Nn.treino.time), `${nm ? nm + ', hoje' : 'Hoje'} tem ${w.name}`, `${w.exercises.length} exercícios${groups.length ? ' · ' + groups.join(', ') : ''}. Pront${gx('o', 'a')} para treinar?`); }
+    // esportes
+    sportsOn(dow).forEach(s => { const t = sportTime(s, dow); if (!t || (off === 0 && sportLogsOn(ds).some(l => l.sportId === s.id))) return;
+      const b = Nn.esporte.before; add('esporte', `esporte:${s.id}:${ds}`, at(t) - b * 60000, `${s.emoji || ''} ${s.name} às ${t}`.trim(), `Começa em ${b >= 60 ? b / 60 + ' h' : b + ' min'}. Marque como feito depois no Athon.`, 'esportes'); });
+    // sequência (hoje, ou amanhã se hoje já teve atividade)
+    const st = streak(), activeToday = activeDaysIn(todayStr(), todayStr()) > 0;
+    if (off === 0 && st >= 2 && !activeToday) add('sequencia', 'seq:' + ds, at(Nn.sequencia.time), `Sequência de ${st} dias em risco`, `${nm ? nm + ', ainda' : 'Ainda'} não há atividade hoje. Um treino curto ou uma corrida mantém a sequência.`);
+    if (off === 1 && activeToday && st >= 2) add('sequencia', 'seq:' + ds, at(Nn.sequencia.time), `Sequência de ${st} dias em risco`, `${nm ? nm + ', ainda' : 'Ainda'} não há atividade hoje. Um treino curto ou uma corrida mantém a sequência.`);
+    // meta semanal: sexta 17h
+    if (dow === 5) { const ws = weekStart(d), done = activeDaysIn(ymd(ws), todayStr()), goal = weeklyGoal();
+      if (done < goal && goal - done <= 2) add('meta', 'meta-fri:' + ymd(ws), at('17:00'), 'Meta semanal quase lá', `Faltam ${goal - done} ${goal - done === 1 ? 'dia ativo' : 'dias ativos'} para ${goal} nesta semana. Ainda dá tempo no fim de semana!`); }
+    // resumo: segunda 8h
+    if (dow === 1) { const ws = weekStart(d), a = new Date(ws); a.setDate(a.getDate() - 7); const b = new Date(ws); b.setDate(b.getDate() - 1);
+      const k = kpis({ from: ymd(a), to: ymd(b) }), goal = weeklyGoal();
+      if (k.treinos || k.corridas || k.esportes) add('resumo', 'resumo:' + ymd(ws), at('08:00'), 'Sua semana no Athon', `${k.treinos} ${k.treinos === 1 ? 'treino' : 'treinos'}, ${fmt1(k.km)} km de corrida, ${k.dias} de ${goal} dias ativos${k.dias >= goal ? ' · meta batida ✓' : ''}. Veja as análises.`, 'intel'); }
+    // nutrição
+    if (Nn.nutricao?.on !== false) nutriReminderItems(off).forEach(i => add('nutricao', i.key, i.at, i.title, i.body));
+  }
+  // água: próximos lembretes do dia (fora do horário silencioso)
+  const W = S.water;
+  if (W.enabled && waterToday() < goalMl()) { let t = Math.max(now + 60e3, nextWaterAt()); const end = new Date(); end.setHours(23, 59, 0, 0);
+    for (let i = 0; i < 16 && t < end.getTime(); i++) { if (inQuiet(new Date(t))) { const n2 = new Date(t); n2.setHours(0, toMin(W.quietEnd), 0, 0); if (n2.getTime() <= t) n2.setDate(n2.getDate() + 1); t = n2.getTime(); if (t > end.getTime()) break; }
+      items.push({ id: `agua:${todayStr()}:${i}`, at: t, title: 'Hora de beber água 💧', body: `Faltam ${fmtL(goalMl() - waterToday())} L para a meta de hoje`, tag: 'agua', act: 'hoje' }); t += W.interval * 60000; } }
+  Object.values(pushExtra).forEach(x => { if (x.at > now) items.push(x); });
+  return items.sort((a, b) => a.at - b.at);
+}
+let pushT = 0, pushHash = '';
+function queuePushSync() { if (!pushActive()) return; clearTimeout(pushT); pushT = setTimeout(() => syncPush(), 2500); }
+async function syncPush(force) {
+  if (!pushActive()) return; clearTimeout(pushT);
+  const items = buildPushItems(), h = JSON.stringify(items.map(i => [i.id, i.at, i.body]));
+  if (!force && h === pushHash) return;
+  try { const r = await pushPost('/schedule', { items }, document.hidden); pushHash = h;
+    S.push.sched = items.map(i => [i.id, i.at]); S.push.synced = Date.now(); S.push.next = r.next || null; S.push.count = r.count || 0; S.push.err = null; save(); }
+  catch (e) { S.push.err = String(e.message || e); save(); }
+}
+// Ao abrir: marca como já entregue o que o servidor mandou enquanto o app estava fechado (evita aviso repetido)
+function pushDeliveredKeys() { const now = Date.now(); return new Set((S.push?.sched || []).filter(([, at]) => at <= now + 30e3).map(([id]) => id)); }
+document.addEventListener('visibilitychange', () => { if (!pushActive()) return; if (document.hidden) syncPush(true); else { ensurePushSub(); setTimeout(() => syncPush(), 3000); } });
+setInterval(() => { if (pushActive() && !document.hidden) syncPush(); }, 10 * 60000);
 
 /* ============ PDF (gerado no próprio aparelho, funciona offline) ============ */
 // larguras reais da Helvetica (caracteres 32–126), para alinhar e quebrar texto com precisão
@@ -3592,6 +3998,29 @@ function buildPdf() {
     y = base - 40;
   }
 
+  /* ---------- nutrição ---------- */
+  if (S.nutrition?.meals?.length) {
+    const GREEN = [0.118, 0.62, 0.416], GBG = [0.914, 0.965, 0.937];
+    const ms = [...S.nutrition.meals].sort((a, b) => a.time.localeCompare(b.time)), s30 = nutriStats(30), s7 = nutriStats(7);
+    section('Nutrição', 'organização das refeições');
+    need(90);
+    const nb = (CW - 20) / 3;
+    [[s7.rate === null ? '—' : Math.round(s7.rate * 100) + '%', 'refeições feitas (7 dias)'], [s30.rate === null ? '—' : Math.round(s30.rate * 100) + '%', 'refeições feitas (30 dias)'], [String(S.nutrition.extras.filter(x => x.date >= daysAgo(29)).length), 'refeições extras (30 dias)']].forEach(([v, l], i) => {
+      const x = M + i * (nb + 10); rr(x, y - 52, nb, 52, 10, GBG); text(x + 13, y - 25, v, 16, true, GREEN); text(x + 13, y - 41, l, 8.5, false, MUTED); });
+    y -= 72;
+    ms.forEach(m => {
+      const foods = (m.foods || []).map(f => f.name + (f.qty ? ` (${f.qty})` : '')).join(', ') || 'sem alimentos cadastrados';
+      const lines = wrap(foods, 9, CW - 150); need(24 + lines.length * 12);
+      text(M, y, m.time, 11, true, NAVY); text(M + 46, y, fit(m.name, 11, 220, true), 11, true);
+      text(W - M, y, (m.link && m.link !== 'none' ? NLINK[m.link] + '  •  ' : '') + ((m.days || []).length === 7 ? 'todos os dias' : [...m.days].sort().map(d => DOW[d]).join(' ')), 8.5, false, MUTED, 'r'); y -= 14;
+      lines.forEach(t => { text(M + 46, y, t, 9, false, INK); y -= 12; });
+      if (m.note) wrap(m.note, 8.5, CW - 150).forEach(t => { text(M + 46, y, t, 8.5, false, MUTED); y -= 11; });
+      y -= 4; hline(M, W - M, y); y -= 14;
+    });
+    wrap('Organização de refeições e hábitos registrada no Athon. Não é uma dieta nem orientação nutricional.', 8.5, CW).forEach(t => { text(M, y, t, 8.5, false, MUTED); y -= 11; });
+    y -= 18;
+  }
+
   /* ---------- histórico ---------- */
   section('Histórico de treinos', `${S.logs.length} ${S.logs.length === 1 ? 'treino' : 'treinos'}`);
   const logs = [...S.logs].sort((a, b) => b.date.localeCompare(a.date) || b.start - a.start);
@@ -3705,6 +4134,15 @@ document.addEventListener('click', e => {
     case 'progress': showProgress(id); break;
     case 'water': haptic(8); openWater(); break;
     case 'intel': haptic(8); openIntel(); break;
+    case 'meal-toggle': toggleMeal(id); break;
+    case 'meal-show': haptic(8); showMeal(id); break;
+    case 'nutri-start': haptic(8); nutriStart(); break;
+    case 'nutri-off': S.nutrition.enabled = false; save(); render(); toast('Nutrição oculta. Para mostrar, use Ajustes → Nutrição.'); break;
+    case 'nutri-plan': haptic(8); openNutriPlan(); break;
+    case 'nutri-shop': haptic(8); openShopping(); break;
+    case 'nutri-stats': haptic(8); openNutriStats(); break;
+    case 'extra-add': haptic(8); addExtra(); break;
+    case 'extra-show': haptic(8); addExtra(id); break;
     case 'goal-edit': haptic(8); editGoal(); break;
     case 'go-run': go('corrida'); break;
     case 'profile': haptic(8); openProfile(); break;
@@ -3769,7 +4207,7 @@ async function checkUpdate() {
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   try {
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) return; reloading = true; location.reload(); });
-    navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'focus-rest' && rest) loopRest(); if (e.data && e.data.type === 'water-add') addWater(S.water.cup); if (e.data && e.data.type === 'note') noteAction(e.data.act); });
+    navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'focus-rest' && rest) loopRest(); if (e.data && e.data.type === 'water-add') addWater(S.water.cup); if (e.data && e.data.type === 'note') noteAction(e.data.act); if (e.data && e.data.type === 'pushed') { if (e.data.key && !nsent()[e.data.key]) markSent(e.data.key); if (!document.hidden && e.data.title) showNoteBanner(e.data.title, e.data.body || '', e.data.act); } });
     addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(reg => {
       swReg = reg;
       if (reg.waiting && navigator.serviceWorker.controller) showUpdate(reg.waiting);
