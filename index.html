@@ -147,7 +147,7 @@ label.f{display:block;font-size:12px;font-weight:650;color:var(--muted);text-tra
 .mini{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
 .mini:active{background:var(--line)}
 .emojis{display:flex;gap:8px;flex-wrap:wrap}
-.emojis button{width:46px;height:46px;border-radius:14px;font-size:22px;background:var(--bg);border:1px solid var(--line)}
+.emojis button{width:46px;height:46px;border-radius:14px;background:var(--bg);border:1px solid var(--line);color:var(--muted);display:grid;place-items:center}.emojis button.on{color:var(--navy)}
 .emojis button.on{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
 .switch{width:50px;height:30px;border-radius:99px;background:var(--line);position:relative;transition:background .2s;flex:none}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
@@ -221,7 +221,7 @@ label.f{display:block;font-size:12px;font-weight:650;color:var(--muted);text-tra
 .hero .m{opacity:.75;font-size:14px}
 .hero .btn{background:var(--surface);color:var(--navy);margin-top:16px}
 .sport-tile{display:flex;align-items:center;gap:12px}
-.sport-tile .em{width:46px;height:46px;border-radius:14px;background:color-mix(in srgb,var(--sport) 12%,transparent);display:grid;place-items:center;font-size:22px;flex:none}
+.sport-tile .em{width:46px;height:46px;border-radius:14px;background:color-mix(in srgb,var(--sport) 12%,transparent);color:var(--sport);display:grid;place-items:center;flex:none}
 .tick{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);display:grid;place-items:center;color:transparent;transition:all .2s;flex:none}
 .tick.on{background:var(--sport);border-color:var(--sport);color:#fff;animation:pop .3s}
 .offline-pill{font-size:11px;font-weight:650;color:var(--muted);display:flex;align-items:center;gap:5px}
@@ -493,7 +493,7 @@ label.f{display:block;font-size:12px;font-weight:650;color:var(--muted);text-tra
 .lib-item.picked{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
 .pick-box{width:26px;height:26px;border-radius:8px;border:1.5px solid var(--line);display:grid;place-items:center;flex:none;color:#fff}
 .lib-item.picked .pick-box{background:var(--navy);border-color:var(--navy)}.pick-box svg{width:16px;height:16px}
-.star{font-size:18px;color:var(--muted)}.star.on{color:#D99A1E}
+.star{color:var(--muted);display:inline-grid;place-items:center}.star.on{color:#D99A1E}.fchip svg{width:14px;height:14px;vertical-align:-2px;color:#D99A1E}[data-fav]{color:#D99A1E}[data-fav] svg{width:22px;height:22px}
 .bodymap{display:block;width:100%;height:auto;max-width:320px;margin:0 auto}
 .bodymap .bm-base *{fill:color-mix(in srgb,var(--muted) 20%,var(--surface))}
 .bodymap .bm-0{fill:color-mix(in srgb,var(--muted) 36%,var(--surface))}
@@ -630,6 +630,17 @@ const defaults = () => ({ workouts: [], sports: [], logs: [], sportLogs: [], act
   profile: null, runs: [], customEx: [], favEx: [],
   water: { enabled: true, goal: 3, interval: 60, quietStart: '22:00', quietEnd: '07:00', cup: 250, lastRemind: 0, logs: {} },
   settings: { rest: 90, sound: true, vibrate: true, autoUpdate: false, theme: 'auto' } });
+/* ---------- Ícones de esporte (traço Lucide, ISC) — sem emoji ---------- */
+const SPORT_IC = {"futebol": "<path d=\"m12 7.055-4.703 3.417-2.905-.944\"/><path d=\"m15.651 21.312 1.051-2.84-1.795-2.471 1.797-5.53L12 7.056V4\"/><path d=\"m16.702 18.472 3.026-.122\"/><path d=\"m16.704 10.472 2.905-.944.819-2.915\"/><path d=\"m19.609 9.528 2.376 1.877\"/><path d=\"m3.573 6.612.819 2.916-2.376 1.877\"/><path d=\"M7.297 10.472 9.094 16h5.813\"/><path d=\"m8.35 21.312-1.052-2.84-3.026-.122\"/><path d=\"m9.094 16-1.796 2.472\"/><path d=\"M9.48 2.32 12 4l2.52-1.68\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>", "corrida": "<path d=\"M14 21v-3.599a2 2 0 0 0-.857-1.64l-1.886-1.314a2 2 0 0 1-.74-2.317L12 8\"/><path d=\"M19 11h-2.173a1 1 0 0 1-.835-.45L14.904 8.9a2 2 0 0 0-1.67-.9H9.597a2 2 0 0 0-1.485.66L6 11\"/><path d=\"M4 19h2.354a2 2 0 0 0 1.725-.988l.58-.988\"/><circle cx=\"13\" cy=\"4\" r=\"1\" fill=\"currentColor\"/>", "ciclismo": "<path d=\"M12 17.5v-2.672a2 2 0 0 0-.586-1.414l-2.006-2.006a.5.5 0 0 1 .053-.754l3.116-2.337a.5.5 0 0 1 .716.123l1.113 1.67a2 2 0 0 0 1.664.89H17\"/><circle cx=\"16\" cy=\"5\" r=\"1\" fill=\"currentColor\"/><circle cx=\"18.5\" cy=\"17.5\" r=\"3.5\"/><circle cx=\"5.5\" cy=\"17.5\" r=\"3.5\"/>", "natacao": "<path d=\"m11 10-4 5\"/><path d=\"M2 15q2.5 2 5 0t5 0 5 0 5 0\"/><path d=\"M2 20q2.5 2 5 0t5 0 5 0 5 0\"/><path d=\"M6 4s.17 4.706 5 6c.978.262 2.092.617 2.745 1C16.315 12.507 17 15 17 15\"/><circle cx=\"14.914\" cy=\"6.414\" r=\"1\" fill=\"currentColor\"/>", "boxe": "<path d=\"M12 17h3\"/><path d=\"M5 7a2 2 0 0 0-2 2v2.5a5.5 5.5 0 0 0 4.1 5.32c.501.132.9.554.9 1.072V20a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2a1 1 0 0 1 .293-.707C20.293 16.293 21 14 21 12V7a5 5 0 0 0-5-5h-4a5 5 0 0 0-5 5z\"/><path d=\"M7 7v4\"/>", "luta": "<path d=\"M12.035 17.012a3 3 0 0 0-3-3l-.311-.002a.72.72 0 0 1-.505-1.229l1.195-1.195A2 2 0 0 1 10.828 11H12a2 2 0 0 0 0-4H9.243a3 3 0 0 0-2.122.879l-2.707 2.707A4.83 4.83 0 0 0 3 14a8 8 0 0 0 8 8h2a8 8 0 0 0 8-8V7a2 2 0 1 0-4 0v2a2 2 0 1 0 4 0\"/><path d=\"M13.888 9.662A2 2 0 0 0 17 8V5a2 2 0 1 0-4 0\"/><path d=\"M9 5a2 2 0 1 0-4 0v5\"/><path d=\"M9 7V4a2 2 0 1 1 4 0v3.268\"/>", "volei": "<path d=\"M11 7a16 16 20 0 1 10.98 4.362\"/><path d=\"M12 12a13 13 0 0 1-8.66 5\"/><path d=\"M16.83 13.634a16 16 0 0 1-9.267 7.328\"/><path d=\"M20.66 17A13 13 0 0 0 12 12a13 13 0 0 1 0-10\"/><path d=\"M8.17 15.366a16 16 0 0 1-1.713-11.69\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>", "basquete": "<path d=\"M19 4.9 5 19.1\"/><path d=\"M2 12A10 10 0 0 0 12 2\"/><path d=\"M22 12a10 10 0 0 0-10 10\"/><path d=\"m5 4.9 14 14.2\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>", "tenis": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M2 12A10 10 0 0 0 12 2\"/><path d=\"M22 12a10 10 0 0 0-10 10\"/>", "moto": "<path d=\"m18 14-1-3\"/><path d=\"m3 9 6 2a2 2 0 0 1 2-2h2a2 2 0 0 1 1.99 1.81\"/><path d=\"M8 17h3a1 1 0 0 0 1-1 6 6 0 0 1 6-6 1 1 0 0 0 1-1v-.75A5 5 0 0 0 17 5\"/><circle cx=\"19\" cy=\"17\" r=\"3\"/><circle cx=\"5\" cy=\"17\" r=\"3\"/>", "escalada": "<path d=\"m8 3 4 8 5-5 5 15H2z\"/><path d=\"M4.14 15.08q3.93-2.355 7.86.42c2.74 1.94 5.49 2 8.23.19\"/>", "yoga": "<path d=\"M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1\"/><circle cx=\"12\" cy=\"8\" r=\"2\"/><path d=\"M12 10v12\"/><path d=\"M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5\"/><path d=\"M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5\"/>", "pingpong": "<path d=\"M20.925 15.271A9 9 0 0 0 6.636 4.636L4.775 6.497a6 6 0 0 0 0 8.486l.267.267a.5.5 0 0 1 0 .707l-2.416 2.416a1 1 0 1 0 3.001 3l2.42-2.422a.5.5 0 0 1 .708 0l.267.267a6 6 0 0 0 6.03 1.487\"/><path d=\"M3.79 7.79 14 18\"/><circle cx=\"18\" cy=\"18\" r=\"4\"/>", "trilha": "<path d=\"m8 3 4 8 5-5 5 15H2z\"/>", "ginastica": "<path d=\"M12 8v6\"/><path d=\"m16 21-.59-1.27A32.6 32.6 0 0 0 12 14a32.6 32.6 0 0 0-3.41 5.73L8 21\"/><path d=\"M5 6s3.5 2 7 2 7-2 7-2\"/><circle cx=\"12\" cy=\"4\" r=\"1\" fill=\"currentColor\"/>", "geral": "<path d=\"M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15\"/><path d=\"M11 12 5.12 2.2\"/><path d=\"m13 12 5.88-9.8\"/><path d=\"M8 7h8\"/><circle cx=\"12\" cy=\"17\" r=\"5\"/><path d=\"M12 18v-2h-.5\"/>"};
+const SPORT_LBL = {"futebol": "Futebol", "corrida": "Corrida", "ciclismo": "Ciclismo", "natacao": "Natação", "boxe": "Boxe", "luta": "Luta", "volei": "Vôlei", "basquete": "Basquete", "tenis": "Tênis", "moto": "Moto", "escalada": "Escalada", "yoga": "Yoga", "pingpong": "Tênis de mesa", "trilha": "Trilha", "ginastica": "Ginástica", "geral": "Outro"};
+const EMO2IC = {"\u26bd": "futebol", "\ud83c\udfc3": "corrida", "\ud83d\udeb4": "ciclismo", "\ud83c\udfca": "natacao", "\ud83e\udd4a": "boxe", "\ud83e\udd4b": "luta", "\ud83c\udfd0": "volei", "\ud83c\udfc0": "basquete", "\ud83c\udfbe": "tenis", "\ud83c\udfcd\ufe0f": "moto", "\ud83c\udfcd": "moto", "\ud83e\uddd7": "escalada", "\ud83e\uddd8": "yoga", "\ud83c\udfd3": "pingpong", "\u26f0\ufe0f": "trilha", "\u26f0": "trilha", "\ud83e\udd38": "ginastica", "\ud83c\udfc5": "geral"}; // emojis antigos (só para converter dados salvos)
+const sportIcKey = s => (s && SPORT_IC[s.icon]) ? s.icon : (s && EMO2IC[s.emoji]) || 'geral';
+const sportIc = (s, size = 24) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SPORT_IC[sportIcKey(s)]}</svg>`;
+const STAR = on => `<svg width="18" height="18" viewBox="0 0 24 24" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></svg>`;
+function migrateIcons(st) {
+  (st.sports || []).forEach(x => { if (!x.icon) x.icon = sportIcKey(x); delete x.emoji; });
+  (st.sportLogs || []).forEach(x => { if (x.emoji !== undefined) { if (!x.icon) x.icon = EMO2IC[x.emoji] || 'geral'; delete x.emoji; } });
+}
 let S;
 try { S = Object.assign(defaults(), JSON.parse(LS.get(KEY) || '{}')); } catch { S = defaults(); }
 S.settings = Object.assign(defaults().settings, S.settings);
@@ -637,6 +648,7 @@ S.water = Object.assign(defaults().water, S.water); S.water.logs = S.water.logs 
 S.runs = Array.isArray(S.runs) ? S.runs : [];
 S.customEx = Array.isArray(S.customEx) ? S.customEx : []; S.favEx = Array.isArray(S.favEx) ? S.favEx : [];
 S.nutrition = nutriMerge(S.nutrition);
+migrateIcons(S);
 let saveT;
 function save(now) {
   clearTimeout(saveT);
@@ -649,7 +661,81 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
 
 /* ============ Feedback (vibração / som / toast) ============ */
-const haptic = p => { if (S.settings.vibrate && navigator.vibrate) navigator.vibrate(p ?? 12); };
+/* ============ Feedback: vibração por função (v1.8.2) ============ */
+const VIB_DEF = { toques: true, descanso: true, timer: true, agua: true, corrida: true, conquistas: true, avisos: true, forca: 'normal' };
+const VIB_ITEMS = [
+  ['descanso', 'Fim do descanso', 'Quando acaba o tempo entre as séries'],
+  ['timer', 'Fim do timer', 'Timer avulso do cronômetro'],
+  ['agua', 'Lembrete de água', 'Quando chega a hora de beber água'],
+  ['corrida', 'Corrida', 'Início do GPS e cada km completado'],
+  ['conquistas', 'Metas e recordes', 'Meta de água batida, recordes e meta semanal'],
+  ['avisos', 'Avisos com o app aberto', 'Treino do dia, refeições, esportes e outros lembretes'],
+  ['toques', 'Toques na interface', 'Marcar séries, salvar, botões e menus'],
+];
+const VIB_PAT = { descanso: [400, 150, 400, 150, 600], timer: [400, 150, 400, 150, 600], agua: [150, 100, 150], corrida: [120, 100, 120], conquistas: [40, 60, 40, 60, 160], avisos: [60, 80, 60] };
+const vibCfg = () => (S.settings.vib = Object.assign({}, VIB_DEF, S.settings.vib));
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const canVibrate = () => typeof navigator.vibrate === 'function';
+let iosSw;
+// iPhone (iOS 18+): o Safari não tem a API de vibração. O interruptor nativo dá um toque do Taptic Engine,
+// mas o iPhone só permite isso como resposta a um toque seu na tela.
+function iosTap() {
+  try {
+    if (!iosSw) {
+      iosSw = document.createElement('label'); iosSw.setAttribute('aria-hidden', 'true');
+      iosSw.style.cssText = 'position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+      const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; iosSw.append(i); document.body.append(iosSw);
+    }
+    iosSw.click();
+  } catch {}
+}
+function scalePat(p) { const f = { suave: .6, normal: 1, forte: 1.6 }[vibCfg().forca] || 1; return (Array.isArray(p) ? p : [p]).map((v, i) => i % 2 ? v : Math.round(v * f)); }
+function vibrate(p) {
+  if (canVibrate()) { try { navigator.vibrate(scalePat(p)); } catch {} return; }
+  if (IS_IOS) { const n = Math.min(3, Math.ceil((Array.isArray(p) ? p.length : 1) / 2)); for (let k = 0; k < n; k++) k ? setTimeout(iosTap, k * 160) : iosTap(); }
+}
+// toques de interface: os lugares que já chamavam haptic()
+const haptic = p => { if (S.settings.vibrate && vibCfg().toques) vibrate(p ?? 12); };
+// eventos do app
+function buzz(kind) { if (S.settings.vibrate && vibCfg()[kind]) vibrate(VIB_PAT[kind] || 60); }
+// padrão para a notificação do sistema (Android respeita; no iPhone quem decide é o próprio iOS)
+const notifVib = kind => S.settings.vibrate && vibCfg()[kind] ? scalePat(VIB_PAT[kind]) : [];
+const vibSupport = () => canVibrate()
+  ? ['Este aparelho vibra pelo app.', 'ok']
+  : IS_IOS
+    ? ['No iPhone, o app só vibra quando você toca na tela (iOS 18 ou mais novo). No fim do descanso, do timer e nos lembretes, quem vibra é a notificação, com o app minimizado ou a tela bloqueada.', 'ios']
+    : ['Este navegador não permite vibração. Os avisos continuam com som e na tela.', 'no'];
+
+function openVibSettings() {
+  const C = vibCfg(), st = S.settings;
+  sheet({
+    title: 'Vibração',
+    body: `<div class="card" style="padding:0 16px"><div class="list-row"><div class="grow" style="font-weight:650">Vibração<div class="meta">Liga ou desliga todas de uma vez</div></div><button class="switch ${st.vibrate ? 'on' : ''}" data-vmaster></button></div></div>
+      <div class="meta" id="vibNote" style="margin:10px 2px 0">${esc(vibSupport()[0])}</div>
+      <label class="f">Vibrar em</label>
+      <div class="card" id="vibList" style="padding:0 16px;${st.vibrate ? '' : 'opacity:.45;pointer-events:none'}">${VIB_ITEMS.map(([k, t, d]) => `<div class="list-row"><div class="grow">${t}<div class="meta">${d}</div></div><button class="switch ${C[k] ? 'on' : ''}" data-vk="${k}" aria-label="${t}"></button></div>`).join('')}</div>
+      <label class="f">Intensidade</label>
+      <div class="seg" id="vibForce">${[['suave', 'Suave'], ['normal', 'Normal'], ['forte', 'Forte']].map(([k, t]) => `<button class="press ${C.forca === k ? 'on' : ''}" data-vf="${k}">${t}</button>`).join('')}</div>
+      <div class="meta" style="margin:8px 2px 0">${canVibrate() ? 'Muda a duração de cada vibração.' : 'No iPhone a força do toque é fixa; a intensidade vale para aparelhos Android.'}</div>`,
+    foot: `<button class="btn primary block press" data-vtest>Testar vibração do descanso</button>`,
+    onMount(el) {
+      el.addEventListener('click', e => {
+        const t = e.target;
+        if (t.closest('[data-vmaster]')) { st.vibrate = !st.vibrate; t.closest('[data-vmaster]').classList.toggle('on', st.vibrate); const L = $('#vibList', el); L.style.opacity = st.vibrate ? '' : '.45'; L.style.pointerEvents = st.vibrate ? '' : 'none'; save(); haptic(10); }
+        const k = t.closest('[data-vk]'); if (k) { const c = vibCfg(); c[k.dataset.vk] = !c[k.dataset.vk]; k.classList.toggle('on', c[k.dataset.vk]); save(); if (c[k.dataset.vk] && k.dataset.vk !== 'toques') vibrate(VIB_PAT[k.dataset.vk]); else haptic(10); }
+        const f = t.closest('[data-vf]'); if (f) { vibCfg().forca = f.dataset.vf; $$('[data-vf]', el).forEach(b => b.classList.toggle('on', b === f)); save(); vibrate(VIB_PAT.descanso); }
+        if (t.closest('[data-vtest]')) { if (!st.vibrate) return toast('A vibração está desligada'); vibrate(VIB_PAT.descanso); if (!canVibrate() && !IS_IOS) toast('Este navegador não permite vibração'); }
+      });
+    },
+    onClose() { render(); },
+  });
+}
+function vibSummary() {
+  if (!S.settings.vibrate) return 'Desligada';
+  const C = vibCfg(), on = VIB_ITEMS.filter(([k]) => C[k]).length;
+  return on === VIB_ITEMS.length ? 'Em todas as funções' : on ? `Em ${on} de ${VIB_ITEMS.length} funções` : 'Nenhuma função marcada';
+}
+
 let actx;
 function beep(times = 3) {
   if (!S.settings.sound) return;
@@ -833,7 +919,7 @@ function vHoje() {
   if (plannedS.length) {
     sportsHtml = `<h2>Esportes de hoje</h2>` + [...plannedS].sort((a, b) => (sportTime(a, dow) || '99').localeCompare(sportTime(b, dow) || '99')).map(s => {
       const on = sportLogsOn(td).some(l => l.sportId === s.id), t = sportTime(s, dow);
-      return `<div class="card sport-tile"><div class="em">${esc(s.emoji || '🏅')}</div><div class="grow"><div class="title">${esc(s.name)}</div><div class="meta">${t ? 'Às ' + t + ' · ' : ''}${on ? 'Feito hoje' : 'Planejado'}</div></div><button class="tick press ${on ? 'on' : ''}" data-act="toggle-sport" data-id="${s.id}" data-date="${td}" aria-label="Marcar feito">${ICON.check}</button></div>`;
+      return `<div class="card sport-tile"><div class="em">${sportIc(s)}</div><div class="grow"><div class="title">${esc(s.name)}</div><div class="meta">${t ? 'Às ' + t + ' · ' : ''}${on ? 'Feito hoje' : 'Planejado'}</div></div><button class="tick press ${on ? 'on' : ''}" data-act="toggle-sport" data-id="${s.id}" data-date="${td}" aria-label="Marcar feito">${ICON.check}</button></div>`;
     }).join('');
   }
   const recent = [...S.logs].reverse().slice(0, 3).map(l => `<button class="card row press" style="width:100%;text-align:left" data-act="day" data-day="${l.date}"><div class="grow"><div class="title">${esc(l.name)}</div><div class="meta">${parseYmd(l.date).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' })} · ${fmtDur(l.end - l.start)} · ${fmtKg(l.volume || 0)} kg</div></div>${ICON.chev}</button>`).join('');
@@ -894,13 +980,13 @@ function vEsportes() {
   const list = S.sports.map(s => {
     const on = sportLogsOn(td).some(l => l.sportId === s.id);
     const total = S.sportLogs.filter(l => l.sportId === s.id).length;
-    return `<div class="card"><div class="sport-tile"><div class="em">${esc(s.emoji || '🏅')}</div><div class="grow"><div class="title">${esc(s.name)}</div><div class="meta">${nextSportLabel(s) ? esc(nextSportLabel(s)) + ' · ' : ''}${total} ${total === 1 ? 'sessão' : 'sessões'}</div></div>
+    return `<div class="card"><div class="sport-tile"><div class="em">${sportIc(s)}</div><div class="grow"><div class="title">${esc(s.name)}</div><div class="meta">${nextSportLabel(s) ? esc(nextSportLabel(s)) + ' · ' : ''}${total} ${total === 1 ? 'sessão' : 'sessões'}</div></div>
       <button class="tick press ${on ? 'on' : ''}" data-act="toggle-sport" data-id="${s.id}" data-date="${td}" aria-label="Fiz hoje">${ICON.check}</button></div>
       <div class="row" style="margin-top:12px"><div class="chips grow">${s.days.length ? [...s.days].sort().map(d => `<span class="chip sport">${DOW[d]}${sportTime(s, d) ? ' · ' + sportTime(s, d) : ''}</span>`).join('') : '<span class="meta">Sem dia fixo</span>'}</div><button class="btn sm ghost press" data-act="edit-sport" data-id="${s.id}">Editar</button></div></div>`;
   }).join('');
   return `<div class="row" style="margin-top:6px"><h1 class="grow">Esportes</h1><button class="btn sm primary press" data-act="new-sport">${ICON.plus} Novo</button></div>
   <div class="sub">Futebol, corrida, trilha, luta… com os dias da semana em que você pratica.</div>
-  <div style="margin-top:18px">${list || `<div class="empty"><div style="font-size:40px;margin-bottom:8px">🏃</div>Nenhum esporte cadastrado.<br>Adicione o que você pratica fora da academia.</div>`}</div>`;
+  <div style="margin-top:18px">${list || `<div class="empty"><div style="color:var(--sport);display:grid;place-items:center;margin-bottom:8px">${sportIc({ icon: 'corrida' }, 40)}</div>Nenhum esporte cadastrado.<br>Adicione o que você pratica fora da academia.</div>`}</div>`;
 }
 
 /* ============ Bottom sheet com gesto de arrastar ============ */
@@ -1005,15 +1091,14 @@ function editWorkout(id, preset) {
 }
 
 /* ---------- Editor de esporte ---------- */
-const EMOJIS = ['⚽','🏃','🚴','🏊','🥊','🥋','🏐','🏀','🎾','🏍️','🧗','🧘','🏓','⛰️','🤸','🏅'];
 function editSport(id) {
   const orig = S.sports.find(s => s.id === id);
-  const s = orig ? JSON.parse(JSON.stringify(orig)) : { id: uid(), name: '', emoji: '⚽', days: [], times: {} };
+  const s = orig ? JSON.parse(JSON.stringify(orig)) : { id: uid(), name: '', icon: 'futebol', days: [], times: {} };
   s.times = s.times || {};
   sheet({
     title: orig ? 'Editar esporte' : 'Novo esporte',
     body: `<label class="f">Esporte</label><input class="input" id="sName" placeholder="Ex.: Futebol, Corrida, Trilha" value="${esc(s.name)}">
-      <label class="f">Ícone</label><div class="emojis">${EMOJIS.map(e => `<button class="press ${e === s.emoji ? 'on' : ''}" data-em="${e}">${e}</button>`).join('')}</div>
+      <label class="f">Ícone</label><div class="emojis">${Object.keys(SPORT_IC).map(k => `<button class="press ${k === sportIcKey(s) ? 'on' : ''}" data-em="${k}" aria-label="${SPORT_LBL[k]}" title="${SPORT_LBL[k]}">${sportIc({ icon: k }, 22)}</button>`).join('')}</div>
       <label class="f">Dias da semana</label>${dayPicker(s.days)}
       <label class="f">Horário do treino</label><div id="sTimes"></div>
       ${orig ? `<button class="btn danger block press" id="delS" style="margin-top:22px">${ICON.trash} Excluir esporte</button>` : ''}`,
@@ -1032,7 +1117,7 @@ function editSport(id) {
         if (t.dataset.tday !== undefined) s.times[t.dataset.tday] = t.value;
         if (t.dataset.tall !== undefined) { s.days.forEach(d => { s.times[d] = t.value; }); $$('[data-tday]', el).forEach(i => { i.value = t.value; }); }
       });
-      $$('[data-em]', el).forEach(b => b.onclick = () => { s.emoji = b.dataset.em; $$('[data-em]', el).forEach(x => x.classList.toggle('on', x === b)); haptic(8); });
+      $$('[data-em]', el).forEach(b => b.onclick = () => { s.icon = b.dataset.em; delete s.emoji; $$('[data-em]', el).forEach(x => x.classList.toggle('on', x === b)); haptic(8); });
       $('#saveS', el).onclick = () => {
         s.name = $('#sName', el).value.trim(); if (!s.name) { toast('Dê um nome ao esporte'); return; }
         s.times = Object.fromEntries(Object.entries(s.times).filter(([d, v]) => v && s.days.includes(+d)));
@@ -1049,7 +1134,7 @@ function toggleSport(id, date) {
   const k = S.sportLogs.findIndex(l => l.sportId === id && l.date === date);
   const sp = S.sports.find(s => s.id === id);
   if (k >= 0) { S.sportLogs.splice(k, 1); haptic(10); }
-  else { S.sportLogs.push({ id: uid(), date, sportId: id, name: sp?.name || 'Esporte', emoji: sp?.emoji }); haptic([10, 40, 20]); toast(`${sp?.emoji || ''} ${sp?.name} registrado`); setTimeout(notifyAfterActivity, 1500); }
+  else { S.sportLogs.push({ id: uid(), date, sportId: id, name: sp?.name || 'Esporte', icon: sportIcKey(sp) }); haptic([10, 40, 20]); toast(`${sp?.name} registrado`); setTimeout(notifyAfterActivity, 1500); }
   save(); render();
 }
 
@@ -1061,7 +1146,7 @@ function showDay(ds) {
     const w = ls.map(l => `<div class="card"><div class="row"><div class="grow"><div class="title">${esc(l.name)}</div><div class="meta">${new Date(l.start).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · ${fmtDur(l.end - l.start)} · ${fmtKg(l.volume || 0)} kg</div></div><button class="mini press" data-del-log="${l.id}" aria-label="Apagar">${ICON.trash}</button></div>
       ${l.exercises.map(e => { const done = e.sets.filter(s => s.done); return done.length ? `<div class="list-row" style="padding:10px 0"><div class="grow" style="font-weight:600;font-size:14px">${esc(e.name)}</div><div class="meta" style="text-align:right">${done.map(s => `${fmtKg(num(s.w))}×${s.r}`).join(' · ')}</div></div>` : ''; }).join('')}</div>`).join('');
     const sp = S.sports.map(s => { const on = sportLogsOn(ds).some(l => l.sportId === s.id);
-      return `<div class="list-row"><div class="em" style="font-size:22px">${esc(s.emoji)}</div><div class="grow" style="font-weight:600">${esc(s.name)}${s.days.includes(dow) ? ` <span class="meta">· planejado${sportTime(s, dow) ? ' às ' + sportTime(s, dow) : ''}</span>` : ''}</div><button class="tick press ${on ? 'on' : ''}" data-tog="${s.id}">${ICON.check}</button></div>`; }).join('');
+      return `<div class="list-row"><div class="em" style="color:var(--sport)">${sportIc(s, 22)}</div><div class="grow" style="font-weight:600">${esc(s.name)}${s.days.includes(dow) ? ` <span class="meta">· planejado${sportTime(s, dow) ? ' às ' + sportTime(s, dow) : ''}</span>` : ''}</div><button class="tick press ${on ? 'on' : ''}" data-tog="${s.id}">${ICON.check}</button></div>`; }).join('');
     const planned = workoutsOn(dow).map(x => esc(x.name)).join(', ');
     const rs = runsOn(ds).map(r => `<button class="card run-item press" data-act="run-show" data-id="${r.id}" style="margin-top:8px"><div class="sk">${previewSvg(r.preview)}</div><div class="grow"><div class="title">Corrida · ${fmtKm(r.distance)} km</div><div class="meta">${fmtRunTime(r.elapsed)} · ${fmtPace(r.avgPace)} /km · ${r.kcal} kcal</div></div>${ICON.chev}</button>`).join('');
     return `${w || `<div class="empty" style="padding:18px">Nenhum treino de musculação registrado.${planned ? `<br>Planejado: <b>${planned}</b>` : ''}</div>`}
@@ -1265,7 +1350,7 @@ function loopRest() {
   $('#restArc').style.strokeDashoffset = (157.08 * (1 - Math.max(0, left) / rest.total)).toFixed(2);
   if (left <= 0 && !rest.fired) {
     rest.fired = true; $('#restT').textContent = 'Bora!'; $('#rest').classList.add('done');
-    haptic([200, 100, 200, 100, 300]); beep(3); setTimeout(() => { if (rest?.fired) stopRest(); }, 4000); return;
+    buzz('descanso'); beep(3); setTimeout(() => { if (rest?.fired) stopRest(); }, 4000); return;
   }
   restRAF = requestAnimationFrame(loopRest);
 }
@@ -1283,18 +1368,43 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && re
 let notifyT;
 async function scheduleNotify(sec) {
   cancelNotify();
-  if (pushActive()) { pushExtra.rest = { id: 'rest:' + Date.now(), at: Date.now() + sec * 1000, title: 'Athon — descanso acabou', body: 'Hora da próxima série 💪', tag: 'descanso', act: 'hoje' }; syncPush(true); return; }
-  if (NATIVE) { if (Notification.permission === 'granted') AthonNative.call('notify.schedule', { id: 'rest', title: 'Athon — descanso acabou', body: 'Hora da próxima série 💪', at: Date.now() + sec * 1000 }); return; }
+  if (pushActive()) { pushExtra.rest = { id: 'rest:' + Date.now(), at: Date.now() + sec * 1000, title: 'Athon — descanso acabou', body: 'Hora da próxima série.', tag: 'descanso', act: 'hoje' }; syncPush(true); return; }
+  if (NATIVE) { if (Notification.permission === 'granted') AthonNative.call('notify.schedule', { id: 'rest', title: 'Athon — descanso acabou', body: 'Hora da próxima série.', at: Date.now() + sec * 1000 }); return; }
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   notifyT = setTimeout(async () => {
     if (!document.hidden) return;
-    try { const reg = await navigator.serviceWorker?.ready; reg?.showNotification('Athon — descanso acabou', { body: 'Hora da próxima série 💪', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'rest', renotify: true, vibrate: [200, 100, 200] }); } catch {}
+    try { const reg = await navigator.serviceWorker?.ready; reg?.showNotification('Athon — descanso acabou', { body: 'Hora da próxima série.', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'rest', renotify: true, vibrate: notifVib('descanso') }); } catch {}
   }, sec * 1000);
 }
 function cancelNotify() { clearTimeout(notifyT); if (NATIVE) AthonNative.call('notify.cancel', { ids: ['rest'] }); try { if (pushExtra.rest) { delete pushExtra.rest; queuePushSync(); } } catch {} }
 
 /* ============ Cronômetro / Timer avulso ============ */
 const clock = { mode: 'timer', sw: { start: 0, acc: 0, run: false, laps: [] }, tm: { end: 0, total: 60, left: 60, run: false } };
+/* ---------- Timer avulso: continua contando com a janela fechada e avisa no fim ---------- */
+let timerIv, timerNotifyT;
+function saveTimer() { LS.set('athon.timer', JSON.stringify(clock.tm)); }
+function checkTimer() {
+  if (!clock.tm.run) { clearInterval(timerIv); timerIv = null; return; }
+  if (clock.tm.end > Date.now()) return;
+  clock.tm.run = false; clock.tm.left = clock.tm.total; saveTimer(); clearInterval(timerIv); timerIv = null;
+  buzz('timer'); beep(3); toast('Tempo! Timer de ' + fmtClock(clock.tm.total) + ' terminou');
+  document.dispatchEvent(new CustomEvent('athon-timer'));
+}
+function watchTimer() { saveTimer(); clearInterval(timerIv); timerIv = clock.tm.run ? setInterval(checkTimer, 250) : null; }
+async function scheduleTimerNotify(sec) {
+  cancelTimerNotify();
+  const title = 'Athon — tempo esgotado', body = `O timer de ${fmtClock(clock.tm.total)} terminou.`;
+  if (pushActive()) { pushExtra.timer = { id: 'timer:' + Date.now(), at: Date.now() + sec * 1000, title, body, tag: 'timer', act: 'hoje' }; syncPush(true); return; }
+  if (NATIVE) { if (Notification.permission === 'granted') AthonNative.call('notify.schedule', { id: 'timer', title, body, at: Date.now() + sec * 1000 }); return; }
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  timerNotifyT = setTimeout(async () => {
+    if (!document.hidden) return;
+    try { const reg = await navigator.serviceWorker?.ready; reg?.showNotification(title, { body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'timer', renotify: true, vibrate: notifVib('timer') }); } catch {}
+  }, sec * 1000);
+}
+function cancelTimerNotify() { clearTimeout(timerNotifyT); if (NATIVE) AthonNative.call('notify.cancel', { ids: ['timer'] }); try { if (pushExtra.timer) { delete pushExtra.timer; queuePushSync(); } } catch {} }
+try { const t = JSON.parse(LS.get('athon.timer') || 'null'); if (t) { Object.assign(clock.tm, t); if (t.run) setTimeout(() => { timerIv = setInterval(checkTimer, 250); checkTimer(); }, 0); } } catch {}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkTimer(); });
 function openTimer() {
   let raf;
   sheet({
@@ -1302,7 +1412,7 @@ function openTimer() {
     body: `<div class="seg"><button class="press" data-m="timer">Timer</button><button class="press" data-m="sw">Cronômetro</button></div>
       <div class="big-time" id="bigT">0:00</div>
       <div id="clkCtrl"></div>`,
-    onClose() { cancelAnimationFrame(raf); },
+    onClose() { cancelAnimationFrame(raf); document.removeEventListener('athon-timer', openTimer.onEnd); },
     onMount(el) {
       const draw = () => {
         $$('[data-m]', el).forEach(b => b.classList.toggle('on', b.dataset.m === clock.mode));
@@ -1323,25 +1433,26 @@ function openTimer() {
         if (clock.mode === 'timer') {
           const left = clock.tm.run ? (clock.tm.end - Date.now()) / 1000 : clock.tm.left;
           T.textContent = fmtClock(Math.ceil(Math.max(0, left)));
-          if (clock.tm.run && left <= 0) { clock.tm.run = false; clock.tm.left = clock.tm.total; haptic([200, 100, 200, 100, 300]); beep(3); toast('Tempo!'); draw(); }
+          if (clock.tm.run && left <= 0) checkTimer();
         } else T.textContent = fmtSw(swNow());
         raf = requestAnimationFrame(loop);
       };
       el.addEventListener('click', e => {
         const m = e.target.closest('[data-m]'), p = e.target.closest('[data-p]'), t = e.target.closest('[data-t]'), w = e.target.closest('[data-w]');
         if (m) { clock.mode = m.dataset.m; haptic(8); draw(); }
-        if (p) { clock.tm.total = clock.tm.left = +p.dataset.p; clock.tm.end = Date.now() + clock.tm.left * 1000; clock.tm.run = true; haptic(10); scheduleNotify(clock.tm.left); draw(); }
+        if (p) { clock.tm.total = clock.tm.left = +p.dataset.p; clock.tm.end = Date.now() + clock.tm.left * 1000; clock.tm.run = true; haptic(10); scheduleTimerNotify(clock.tm.left); watchTimer(); draw(); }
         if (t) { haptic(8); const k = t.dataset.t;
-          if (k === 'go') { if (clock.tm.run) { clock.tm.left = Math.max(0, (clock.tm.end - Date.now()) / 1000); clock.tm.run = false; cancelNotify(); } else { clock.tm.end = Date.now() + clock.tm.left * 1000; clock.tm.run = true; scheduleNotify(clock.tm.left); } }
-          else if (k === 'reset') { clock.tm.run = false; clock.tm.left = clock.tm.total; cancelNotify(); }
-          else { const d = +k; if (clock.tm.run) clock.tm.end += d * 1000; else clock.tm.left = Math.max(0, clock.tm.left + d); clock.tm.total = Math.max(5, clock.tm.total + d); }
-          draw(); }
+          if (k === 'go') { if (clock.tm.run) { clock.tm.left = Math.max(0, (clock.tm.end - Date.now()) / 1000); clock.tm.run = false; cancelTimerNotify(); } else { if (clock.tm.left <= 0) clock.tm.left = clock.tm.total; clock.tm.end = Date.now() + clock.tm.left * 1000; clock.tm.run = true; scheduleTimerNotify(clock.tm.left); } }
+          else if (k === 'reset') { clock.tm.run = false; clock.tm.left = clock.tm.total; cancelTimerNotify(); }
+          else { const d = +k; if (clock.tm.run) { clock.tm.end += d * 1000; scheduleTimerNotify(Math.max(1, (clock.tm.end - Date.now()) / 1000)); } else clock.tm.left = Math.max(0, clock.tm.left + d); clock.tm.total = Math.max(5, clock.tm.total + d); }
+          watchTimer(); draw(); }
         if (w) { haptic(8); const k = w.dataset.w;
           if (k === 'go') { if (clock.sw.run) { clock.sw.acc = swNow(); clock.sw.run = false; } else { clock.sw.start = Date.now(); clock.sw.run = true; } }
           else if (k === 'reset') { clock.sw = { start: 0, acc: 0, run: false, laps: [] }; }
           else if (k === 'lap' && clock.sw.run) clock.sw.laps.unshift(swNow());
           draw(); }
       });
+      openTimer.onEnd = () => draw(); document.addEventListener('athon-timer', openTimer.onEnd);
       draw(); loop();
     }
   });
@@ -1349,7 +1460,7 @@ function openTimer() {
 
 /* ============ Ajustes ============ */
 let deferredInstall, eggN = 0, eggT = 0;
-const APP_VERSION = '1.8.0';
+const APP_VERSION = '1.8.2';
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
 function openSettings() {
   const st = S.settings;
@@ -1366,7 +1477,7 @@ function openSettings() {
         <div class="list-row"><div class="grow">Nutrição<div class="meta">${S.nutrition.meals.length ? `${S.nutrition.meals.length} refeições no plano` : 'Plano de refeições'}${S.nutrition.enabled ? '' : ' · oculta da aba Hoje'}</div></div><button class="btn sm ghost press" data-open-nutri>Abrir</button></div>
         <div class="list-row"><div class="grow">Notificações<div class="meta">Treino do dia, esportes, sequência, meta, recordes, corrida e resumo</div></div><button class="btn sm ghost press" data-open-notif>Ajustar</button></div>
         <div class="list-row"><div class="grow">Lembrete de água<div class="meta">${S.water.enabled ? `Meta ${fmtL(goalMl())} L · a cada ${S.water.interval} min` : 'Desligado'}</div></div><button class="btn sm ghost press" data-open-water>Ajustar</button></div>
-        <div class="list-row"><div class="grow">Vibração</div><button class="switch ${st.vibrate ? 'on' : ''}" data-sw="vibrate"></button></div>
+        <div class="list-row"><div class="grow">Vibração<div class="meta">${vibSummary()}</div></div><button class="btn sm ghost press" data-open-vib>Ajustar</button></div>
         <div class="list-row"><div class="grow">Som ao fim do descanso</div><button class="switch ${st.sound ? 'on' : ''}" data-sw="sound"></button></div>
         <div class="list-row"><div class="grow">Atualizar cargas automaticamente<div class="meta">Desligado: o Athon pergunta ao concluir o treino</div></div><button class="switch ${st.autoUpdate ? 'on' : ''}" data-sw="autoUpdate"></button></div>
         <div class="list-row"><div class="grow">Notificação com app em 2º plano<div class="meta">${'Notification' in window ? (Notification.permission === 'granted' ? 'Ativada' : Notification.permission === 'denied' ? 'Bloqueada nas configurações do navegador' : 'Toque para permitir') : 'Não suportado neste aparelho'}</div></div><button class="btn sm ghost press" data-notif>${'Notification' in window && Notification.permission === 'granted' ? 'Testar' : 'Ativar'}</button></div>
@@ -1396,13 +1507,14 @@ function openSettings() {
         if (t.closest('[data-open-nutri]')) { closeTopSheet(); S.nutrition.enabled = true; save(); render(); setTimeout(() => S.nutrition.meals.length ? openNutriPlan() : nutriStart(), 340); }
         if (t.closest('[data-open-notif]')) { closeTopSheet(); setTimeout(openNotifCenter, 340); }
         if (t.closest('[data-open-water]')) { closeTopSheet(); setTimeout(openWater, 340); }
+        if (t.closest('[data-open-vib]')) { closeTopSheet(); setTimeout(openVibSettings, 340); }
         if (t.closest('[data-egg]')) { eggN = Date.now() - eggT < 900 ? eggN + 1 : 1; eggT = Date.now(); if (eggN >= 5) { $('#credit', el).classList.add('on'); haptic([10, 30, 10, 30, 60]); eggN = 0; } }
         const sw = t.closest('[data-sw]'); if (sw) { st[sw.dataset.sw] = !st[sw.dataset.sw]; sw.classList.toggle('on'); haptic(10); save(); }
         const rd = t.closest('[data-rest-def]'); if (rd) { st.rest = +rd.dataset.restDef; save(); $$('[data-rest-def]', el).forEach(b => b.style.cssText = b === rd ? 'background:var(--navy);color:var(--surface)' : ''); haptic(8); }
         if (t.closest('[data-notif]')) {
           if (!('Notification' in window)) return toast('Notificações não suportadas aqui');
-          if (NATIVE && Notification.permission === 'granted') { AthonNative.call('notify.schedule', { id: 'test', title: 'Athon', body: 'Notificações funcionando ✅', at: Date.now() + 4000 }); return toast('Bloqueie a tela: o aviso chega em 4 s'); }
-          if (Notification.permission === 'granted') { const reg = await navigator.serviceWorker?.ready; reg ? reg.showNotification('Athon', { body: 'Notificações funcionando ✅', icon: 'icons/icon-192.png' }) : new Notification('Athon', { body: 'Notificações funcionando ✅' }); }
+          if (NATIVE && Notification.permission === 'granted') { AthonNative.call('notify.schedule', { id: 'test', title: 'Athon', body: 'Notificações funcionando', at: Date.now() + 4000 }); return toast('Bloqueie a tela: o aviso chega em 4 s'); }
+          if (Notification.permission === 'granted') { const reg = await navigator.serviceWorker?.ready; reg ? reg.showNotification('Athon', { body: 'Notificações funcionando', icon: 'icons/icon-192.png' }) : new Notification('Athon', { body: 'Notificações funcionando' }); }
           else { const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Notificações ativadas' : 'Permissão negada'); }
         }
         if (t.closest('[data-install]')) {
@@ -1421,7 +1533,7 @@ function openSettings() {
         const f = e.target.files[0]; if (!f) return;
         try { const j = JSON.parse(await f.text()); const d = j.data || j; if (!Array.isArray(d.workouts)) throw 0;
           if (!await ask(`Substituir os dados atuais pelo backup (${d.workouts.length} treinos, ${(d.logs || []).length} registros)?`, 'Restaurar', true)) return;
-          S = Object.assign(defaults(), d); S.settings = Object.assign(defaults().settings, d.settings); S.water = Object.assign(defaults().water, d.water); S.water.logs = S.water.logs || {}; S.runs = Array.isArray(d.runs) ? d.runs : []; S.nutrition = nutriMerge(d.nutrition); S.push = { ...(S.push || {}), on: false };
+          S = Object.assign(defaults(), d); S.settings = Object.assign(defaults().settings, d.settings); S.water = Object.assign(defaults().water, d.water); S.water.logs = S.water.logs || {}; S.runs = Array.isArray(d.runs) ? d.runs : []; S.nutrition = nutriMerge(d.nutrition); migrateIcons(S); S.push = { ...(S.push || {}), on: false };
           if (j.runPoints) for (const pts of Object.values(j.runPoints)) { try { await RunDB.put(pts); } catch {} }
           save(true); applyTheme(); closeTopSheet(); render(); toast('Backup restaurado');
         } catch { toast('Arquivo inválido'); }
@@ -1480,7 +1592,7 @@ function addWater(ml) {
   const td = todayStr(), before = waterToday();
   (S.water.logs[td] = S.water.logs[td] || []).push({ t: Date.now(), ml });
   save(); hideWaterBanner();
-  if (before < goalMl() && before + ml >= goalMl()) { haptic([20, 60, 20, 60, 40]); toast('Meta de água batida! 💧'); }
+  if (before < goalMl() && before + ml >= goalMl()) { buzz('conquistas'); toast('Meta de água batida!'); }
   else { haptic([10, 30, 10]); toast(`+${ml} ml · ${fmtL(before + ml)} L hoje`); }
   refreshWater();
 }
@@ -1496,7 +1608,7 @@ function showWaterBanner() {
   const W = S.water;
   $('#wbMeta').textContent = `Faltam ${fmtL(goalMl() - waterToday())} L para a meta de hoje`;
   $('#wbAdd').textContent = `+${W.cup} ml`;
-  $('#wbanner').classList.add('on'); haptic([80, 60, 80]); beep(2);
+  $('#wbanner').classList.add('on'); buzz('agua'); beep(2);
   clearTimeout(showWaterBanner.t); showWaterBanner.t = setTimeout(hideWaterBanner, 20000);
 }
 function hideWaterBanner() { $('#wbanner').classList.remove('on'); }
@@ -1510,9 +1622,9 @@ function checkWater() {
   if (document.hidden && (!granted || NATIVE || pushActive())) return; // em 2º plano, quem avisa é o sistema/servidor
   W.lastRemind = Date.now(); save();
   if (document.hidden) {
-    navigator.serviceWorker?.ready.then(reg => reg.showNotification('Hora de beber água 💧', {
+    navigator.serviceWorker?.ready.then(reg => reg.showNotification('Hora de beber água', {
       body: `Faltam ${fmtL(goalMl() - waterToday())} L para a meta de hoje`, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png',
-      tag: 'water', renotify: true, vibrate: [120, 80, 120], actions: [{ action: 'drink', title: `+${W.cup} ml` }] })).catch(() => {});
+      tag: 'water', renotify: true, vibrate: notifVib('agua'), actions: [{ action: 'drink', title: `+${W.cup} ml` }] })).catch(() => {});
   } else showWaterBanner();
   if (tab === 'hoje' && !sheetStack.length) render();
 }
@@ -2203,7 +2315,7 @@ function beginRun() {
       const id = 'run-' + uid();
       run.pts = []; run.lastSeq = 0;
       try { run.st = await Tracker.start(id); } catch (err) { toast('Não foi possível iniciar o GPS'); return; }
-      run.stAt = Date.now(); run.mode = 'live'; haptic([30, 60, 30]); beep(1);
+      run.stAt = Date.now(); run.mode = 'live'; buzz('corrida'); beep(1);
       openRunScreen('live'); return;
     }
     cd.innerHTML = `<b>${n}</b>`; haptic(15); n--; setTimeout(step, 900);
@@ -2327,7 +2439,7 @@ function scheduleWaterNative() {
   let t = Math.max(Date.now() + 60000, nextWaterAt()); const until = Date.now() + 18 * 3600e3;
   for (let i = 0; i < 8 && t < until; i++) {
     if (inQuiet(new Date(t))) { const n = new Date(t); n.setHours(0, toMin(W.quietEnd), 0, 0); if (n.getTime() <= t) n.setDate(n.getDate() + 1); t = n.getTime(); }
-    AthonNative.call('notify.schedule', { id: ids[i], title: 'Hora de beber água 💧', body: `Meta de hoje: ${fmtL(goalMl())} L`, at: t });
+    AthonNative.call('notify.schedule', { id: ids[i], title: 'Hora de beber água', body: `Meta de hoje: ${fmtL(goalMl())} L`, at: t });
     t += W.interval * 60000;
   }
 }
@@ -2735,14 +2847,14 @@ function libFiltered(st = libUI) {
 }
 function libFiltersHtml(st, picker) {
   return `<input class="input" type="search" data-lq placeholder="Buscar exercício ou músculo" value="${esc(st.q)}" autocomplete="off">
-    <div class="hscroll" style="margin-top:10px"><button class="fchip press ${!st.group && !st.fav ? 'on' : ''}" data-lg="">Todos</button>${picker ? '' : `<button class="fchip press ${st.fav ? 'on' : ''}" data-lfav>★ Favoritos</button>`}${LIB_GROUPS.map(([k, l]) => `<button class="fchip press ${st.group === k ? 'on' : ''}" data-lg="${k}">${l}</button>`).join('')}</div>
+    <div class="hscroll" style="margin-top:10px"><button class="fchip press ${!st.group && !st.fav ? 'on' : ''}" data-lg="">Todos</button>${picker ? '' : `<button class="fchip press ${st.fav ? 'on' : ''}" data-lfav>${STAR(true)} Favoritos</button>`}${LIB_GROUPS.map(([k, l]) => `<button class="fchip press ${st.group === k ? 'on' : ''}" data-lg="${k}">${l}</button>`).join('')}</div>
     <div class="hscroll" style="margin-top:6px"><button class="fchip sm press ${!st.equip ? 'on' : ''}" data-le="">Qualquer equipamento</button>${Object.entries(EQUIP).map(([k, l]) => `<button class="fchip sm press ${st.equip === k ? 'on' : ''}" data-le="${k}">${l}</button>`).join('')}</div>`;
 }
 function libItem(e, { picker = false, picked = false } = {}) {
   const fav = (S.favEx || []).includes(e.id);
   return `<button class="card lib-item press ${picked ? 'picked' : ''}" data-${picker ? 'pick' : 'lib'}="${esc(e.id)}"><div class="lib-thumb">${bodyMap(e.pri, e.sec, { small: true })}</div>
     <div class="grow"><div class="title">${esc(e.name)}</div><div class="meta">${esc(GROUP_NAME[e.group] || 'Outros')} · ${esc(EQUIP[e.equip] || '')}${e.custom ? ' · meu' : ''}</div></div>
-    ${picker ? `<span class="pick-box">${picked ? ICON.check : ''}</span>` : fav ? '<span class="star on">★</span>' : ICON.chev}</button>`;
+    ${picker ? `<span class="pick-box">${picked ? ICON.check : ''}</span>` : fav ? `<span class="star on">${STAR(true)}</span>` : ICON.chev}</button>`;
 }
 function vBiblioteca() {
   const list = libFiltered();
@@ -2774,9 +2886,9 @@ function showExercise(id) {
       ${hist.n ? `<label class="f">Seu histórico</label><div class="stats"><div class="stat"><b>${hist.n}</b><span>treinos</span></div><div class="stat"><b>${fmtKg(hist.best)}</b><span>maior carga kg</span></div><div class="stat"><b>${S.workouts.filter(w => w.exercises.some(x => x.libId === id || normName(x.name) === normName(e.name))).length}</b><span>divisões</span></div></div>` : ''}
       <p class="meta" style="margin-top:14px">Orientações gerais. Em caso de dor, lesão ou dúvida na execução, procure um profissional de educação física.</p>
       ${e.custom ? `<div class="row" style="margin-top:12px"><button class="btn ghost press grow" data-exedit>Editar</button><button class="btn danger press grow" data-exdel>Excluir</button></div>` : ''}`,
-    foot: `<button class="btn ghost press" data-fav style="width:58px;padding:0;font-size:20px" aria-label="Favorito">${fav() ? '★' : '☆'}</button><button class="btn primary press grow" data-addto>${ICON.plus} Adicionar a um treino</button>`,
+    foot: `<button class="btn ghost press" data-fav style="width:58px;padding:0;font-size:20px" aria-label="Favorito">${STAR(fav())}</button><button class="btn primary press grow" data-addto>${ICON.plus} Adicionar a um treino</button>`,
     onMount(el) {
-      $('[data-fav]', el).onclick = ev => { const s = new Set(S.favEx || []); fav() ? s.delete(id) : s.add(id); S.favEx = [...s]; save(); haptic(8); ev.currentTarget.textContent = fav() ? '★' : '☆'; toast(fav() ? 'Adicionado aos favoritos' : 'Removido dos favoritos'); if (tab === 'treinos') render(); };
+      $('[data-fav]', el).onclick = ev => { const s = new Set(S.favEx || []); fav() ? s.delete(id) : s.add(id); S.favEx = [...s]; save(); haptic(8); ev.currentTarget.innerHTML = STAR(fav()); toast(fav() ? 'Adicionado aos favoritos' : 'Removido dos favoritos'); if (tab === 'treinos') render(); };
       $('[data-addto]', el).onclick = () => addExerciseToWorkout(e);
       const ed = $('[data-exedit]', el); if (ed) ed.onclick = () => { closeTopSheet(); setTimeout(() => editCustomEx(id), 340); };
       const dl = $('[data-exdel]', el); if (dl) dl.onclick = async () => { if (!await ask('Excluir este exercício da sua biblioteca? Treinos e histórico continuam.', 'Excluir', true)) return; S.customEx = S.customEx.filter(x => x.id !== id); S.favEx = (S.favEx || []).filter(x => x !== id); save(); closeTopSheet(); render(); toast('Exercício excluído'); };
@@ -3259,6 +3371,7 @@ const nsent = () => (S.notifSent = S.notifSent || {});
 function markSent(key) { const s = nsent(); s[key] = Date.now(); const cut = Date.now() - 40 * DAY; for (const k in s) if (s[k] < cut) delete s[k]; save(); }
 
 // Entrega: notificação do sistema com o app em segundo plano; aviso dentro do app quando ele está na tela.
+const vibKindOf = type => type === 'corrida' ? 'corrida' : (type === 'recorde' || type === 'meta') ? 'conquistas' : type === 'agua' ? 'agua' : 'avisos';
 async function deliver(type, title, body, { key, act } = {}) {
   if (!nset()[type]?.on) return false;
   if (key && pushActive() && pushDeliveredKeys().has(key)) { if (!nsent()[key]) markSent(key); return false; } // o servidor já enviou
@@ -3266,8 +3379,8 @@ async function deliver(type, title, body, { key, act } = {}) {
   const granted = 'Notification' in window && Notification.permission === 'granted';
   if (document.hidden && granted && key && pushActive()) return true;  // com o app fechado, quem entrega é o servidor
   if (document.hidden && granted) {
-    try { const reg = await navigator.serviceWorker?.ready; if (reg) await reg.showNotification(title, { body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: type, renotify: true, data: { act } }); else new Notification(title, { body, icon: 'icons/icon-192.png' }); } catch {}
-  } else showNoteBanner(title, body, act);
+    try { const reg = await navigator.serviceWorker?.ready; if (reg) await reg.showNotification(title, { body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: type, renotify: true, vibrate: notifVib(vibKindOf(type)), data: { act } }); else new Notification(title, { body, icon: 'icons/icon-192.png' }); } catch {}
+  } else { showNoteBanner.kind = vibKindOf(type); showNoteBanner(title, body, act); }
   return true;
 }
 function showNoteBanner(title, body, act) {
@@ -3276,7 +3389,7 @@ function showNoteBanner(title, body, act) {
     b.addEventListener('click', e => { if (e.target.closest('[data-nx]')) { b.classList.remove('on'); return; } const a = b.dataset.act; b.classList.remove('on'); if (a) noteAction(a); }); }
   b.dataset.act = act || '';
   b.innerHTML = `<svg viewBox="0 0 100 100" width="30" height="30" style="color:var(--navy);flex:none"><use href="#logo"/></svg><div class="grow"><div style="font-weight:700;font-size:14px">${esc(title)}</div><div class="meta" style="margin:0">${esc(body)}</div></div><button class="mini press" data-nx aria-label="Fechar">×</button>`;
-  requestAnimationFrame(() => b.classList.add('on')); haptic([30, 50, 30]);
+  requestAnimationFrame(() => b.classList.add('on')); buzz(showNoteBanner.kind || 'avisos'); showNoteBanner.kind = null;
   clearTimeout(showNoteBanner.t); showNoteBanner.t = setTimeout(() => b.classList.remove('on'), 9000);
 }
 function noteAction(a) {
@@ -3296,7 +3409,7 @@ function checkNotifs() {
   // esporte do dia
   if (N.esporte.on) sportsOn(dow).forEach(s => { const t = sportTime(s, dow); if (!t) return; const at = toMin(t), diff = at - m;
     if (diff <= N.esporte.before && diff > -30 && !sportLogsOn(td).some(l => l.sportId === s.id))
-      deliver('esporte', `${s.emoji || ''} ${s.name} às ${t}`.trim(), diff > 0 ? `Começa em ${diff >= 60 ? Math.round(diff / 60) + ' h' : diff + ' min'}. Marque como feito depois no Athon.` : 'Está na hora!', { key: `esporte:${s.id}:${td}`, act: 'esportes' }); });
+      deliver('esporte', `${s.name} às ${t}`, diff > 0 ? `Começa em ${diff >= 60 ? Math.round(diff / 60) + ' h' : diff + ' min'}. Marque como feito depois no Athon.` : 'Está na hora!', { key: `esporte:${s.id}:${td}`, act: 'esportes' }); });
   // sequência em risco
   const st = streak();
   if (N.sequencia.on && m >= toMin(N.sequencia.time) && st >= 2 && !activeDaysIn(td, td))
@@ -3318,14 +3431,14 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) setT
 /* ---------- eventos ---------- */
 function notifyAfterActivity() { // meta batida
   const ws = weekStart(), goal = weeklyGoal(), done = activeDaysIn(ymd(ws), todayStr());
-  if (done >= goal) deliver('meta', 'Meta semanal batida! 🎯', `${done} de ${goal} dias ativos nesta semana. Mandou bem, ${gx('campeão', 'campeã')}!`, { key: 'meta-hit:' + ymd(ws), act: 'hoje' });
+  if (done >= goal) deliver('meta', 'Meta semanal batida!', `${done} de ${goal} dias ativos nesta semana. Mandou bem, ${gx('campeão', 'campeã')}!`, { key: 'meta-hit:' + ymd(ws), act: 'hoje' });
 }
 function notifyRecords(log) {
   const prs = [];
   log.exercises.forEach(x => { const d = x.sets.filter(s => s.done && num(s.w) > 0); if (!d.length) return; const k = exKey(x), best = Math.max(...d.map(s => num(s.w)));
     let prev = 0; S.logs.forEach(l => { if (l.id === log.id) return; l.exercises.forEach(y => { if (exKey(y) === k) y.sets.forEach(s => { if (s.done) prev = Math.max(prev, num(s.w)); }); }); });
     if (prev > 0 && best > prev) prs.push(`${x.name}: ${fmtKg(best)} kg (antes ${fmtKg(prev)})`); });
-  if (prs.length) setTimeout(() => deliver('recorde', prs.length === 1 ? 'Novo recorde pessoal! 🏆' : `${prs.length} recordes pessoais! 🏆`, prs.join(' · '), { act: 'intel' }), 1200);
+  if (prs.length) setTimeout(() => deliver('recorde', prs.length === 1 ? 'Novo recorde pessoal!' : `${prs.length} recordes pessoais!`, prs.join(' · '), { act: 'intel' }), 1200);
   return prs;
 }
 let lastKmNotified = 0;
@@ -3334,8 +3447,7 @@ function notifyRunKm(st) {
   const km = Math.floor((st.distance || 0) / 1000); if (km < 1 || km <= lastKmNotified) return;
   lastKmNotified = km;
   const sec = liveElapsed(), split = (() => { const p = run.pts; const a = p.find(x => x.d >= (km - 1) * 1000), b = [...p].reverse().find(x => x.d <= km * 1000 + 50); return a && b && b.t > a.t ? (b.t - a.t) / 1000 / Math.max(0.2, (b.d - a.d) / 1000) : 0; })();
-  deliver('corrida', `${km} km`, `${split ? 'Último km em ' + fmtPace(split) + ' /km · ' : ''}tempo ${fmtRunTime(sec)} · ritmo médio ${fmtPace(sec / km)} /km`, { act: 'corrida' });
-  haptic([60, 80, 60]);
+  deliver('corrida', `${km} km`, `${split ? 'Último km em ' + fmtPace(split) + ' /km · ' : ''}tempo ${fmtRunTime(sec)} · ritmo médio ${fmtPace(sec / km)} /km`, { act: 'corrida' }).then(ok => { if (!ok && !document.hidden) buzz('corrida'); });
 }
 
 /* ---------- tela de configuração ---------- */
@@ -3369,10 +3481,10 @@ function openNotifCenter() {
         if (sw) { const k = sw.dataset.nsw; N[k].on = !N[k].on; save(); haptic(8); draw(); }
         else if (bf) { N.esporte.before = +bf.dataset.nbefore; save(); haptic(6); draw(); }
         else if (e.target.closest('[data-nperm]')) { const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Notificações ativadas' : 'Permissão negada'); draw(); }
-        else if (e.target.closest('[data-ntest]')) { if ('Notification' in window && Notification.permission === 'granted') { toast('Minimize o Athon: o aviso chega em 4 s'); setTimeout(async () => { try { const reg = await navigator.serviceWorker?.ready; reg ? reg.showNotification('Athon', { body: `Notificações funcionando${firstName() ? ', ' + firstName() : ''} ✅`, icon: 'icons/icon-192.png' }) : new Notification('Athon', { body: 'Notificações funcionando ✅' }); } catch {} }, 4000); } else showNoteBanner('Athon', 'Assim aparecem os avisos com o app aberto.'); }
+        else if (e.target.closest('[data-ntest]')) { if ('Notification' in window && Notification.permission === 'granted') { toast('Minimize o Athon: o aviso chega em 4 s'); setTimeout(async () => { try { const reg = await navigator.serviceWorker?.ready; reg ? reg.showNotification('Athon', { body: `Notificações funcionando${firstName() ? ', ' + firstName() : ''}`, icon: 'icons/icon-192.png' }) : new Notification('Athon', { body: 'Notificações funcionando' }); } catch {} }, 4000); } else showNoteBanner('Athon', 'Assim aparecem os avisos com o app aberto.'); }
         else if (e.target.closest('[data-pon]')) { const b = e.target.closest('[data-pon]'); b.textContent = 'Ativando…'; try { await enablePush($('#pUrl', el).value); toast('Avisos com o app fechado ativados ✓'); } catch (err) { toast(err.message || 'Não foi possível ativar'); } draw(); }
         else if (e.target.closest('[data-poff]')) { await disablePush(); toast('Avisos com o app fechado desligados'); draw(); }
-        else if (e.target.closest('[data-ptest]')) { pushExtra.test = { id: 'teste:' + Date.now(), at: Date.now() + 15000, title: 'Athon', body: `Notificações com o app fechado funcionando${firstName() ? ', ' + firstName() : ''} ✅`, tag: 'teste', act: 'hoje' }; await syncPush(true); toast(S.push.err ? 'Falhou: ' + S.push.err : 'Agendado: bloqueie a tela, o aviso chega em 15 s'); draw(); }
+        else if (e.target.closest('[data-ptest]')) { pushExtra.test = { id: 'teste:' + Date.now(), at: Date.now() + 15000, title: 'Athon', body: `Notificações com o app fechado funcionando${firstName() ? ', ' + firstName() : ''}`, tag: 'teste', act: 'hoje' }; await syncPush(true); toast(S.push.err ? 'Falhou: ' + S.push.err : 'Agendado: bloqueie a tela, o aviso chega em 15 s'); draw(); }
         else if (e.target.closest('[data-nwater]')) { closeTopSheet(); setTimeout(openWater, 340); }
       });
       B.addEventListener('change', e => { const t = e.target.closest('[data-ntime]'); if (t && t.value) { N[t.dataset.ntime].time = t.value; save(); toast('Horário salvo'); } });
@@ -3730,7 +3842,7 @@ function buildPushItems() {
       add('treino', 'treino:' + ds, at(Nn.treino.time), `${nm ? nm + ', hoje' : 'Hoje'} tem ${w.name}`, `${w.exercises.length} exercícios${groups.length ? ' · ' + groups.join(', ') : ''}. Pront${gx('o', 'a')} para treinar?`); }
     // esportes
     sportsOn(dow).forEach(s => { const t = sportTime(s, dow); if (!t || (off === 0 && sportLogsOn(ds).some(l => l.sportId === s.id))) return;
-      const b = Nn.esporte.before; add('esporte', `esporte:${s.id}:${ds}`, at(t) - b * 60000, `${s.emoji || ''} ${s.name} às ${t}`.trim(), `Começa em ${b >= 60 ? b / 60 + ' h' : b + ' min'}. Marque como feito depois no Athon.`, 'esportes'); });
+      const b = Nn.esporte.before; add('esporte', `esporte:${s.id}:${ds}`, at(t) - b * 60000, `${s.name} às ${t}`, `Começa em ${b >= 60 ? b / 60 + ' h' : b + ' min'}. Marque como feito depois no Athon.`, 'esportes'); });
     // sequência (hoje, ou amanhã se hoje já teve atividade)
     const st = streak(), activeToday = activeDaysIn(todayStr(), todayStr()) > 0;
     if (off === 0 && st >= 2 && !activeToday) add('sequencia', 'seq:' + ds, at(Nn.sequencia.time), `Sequência de ${st} dias em risco`, `${nm ? nm + ', ainda' : 'Ainda'} não há atividade hoje. Um treino curto ou uma corrida mantém a sequência.`);
@@ -3749,7 +3861,7 @@ function buildPushItems() {
   const W = S.water;
   if (W.enabled && waterToday() < goalMl()) { let t = Math.max(now + 60e3, nextWaterAt()); const end = new Date(); end.setHours(23, 59, 0, 0);
     for (let i = 0; i < 16 && t < end.getTime(); i++) { if (inQuiet(new Date(t))) { const n2 = new Date(t); n2.setHours(0, toMin(W.quietEnd), 0, 0); if (n2.getTime() <= t) n2.setDate(n2.getDate() + 1); t = n2.getTime(); if (t > end.getTime()) break; }
-      items.push({ id: `agua:${todayStr()}:${i}`, at: t, title: 'Hora de beber água 💧', body: `Faltam ${fmtL(goalMl() - waterToday())} L para a meta de hoje`, tag: 'agua', act: 'hoje' }); t += W.interval * 60000; } }
+      items.push({ id: `agua:${todayStr()}:${i}`, at: t, title: 'Hora de beber água', body: `Faltam ${fmtL(goalMl() - waterToday())} L para a meta de hoje`, tag: 'agua', act: 'hoje' }); t += W.interval * 60000; } }
   Object.values(pushExtra).forEach(x => { if (x.at > now) items.push(x); });
   return items.sort((a, b) => a.at - b.at);
 }
